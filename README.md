@@ -10,7 +10,8 @@ amino acid is mutated? This repository:
    the mutation, predicts the mutant structure, and the prediction is compared with
    the experimentally determined mutant structure.
 
-The written report is [`report/REPORT.md`](report/REPORT.md).
+The written report is [`report/REPORT.md`](report/REPORT.md) (also `.docx` and `.pdf`), and a
+shorter single-column paper version is [`report/PAPER.md`](report/PAPER.md) (`.docx`, `.pdf`).
 
 | | |
 |---|---|
@@ -62,6 +63,7 @@ A pair is named `<wt_pdb>_<chain>__<mutant_pdb>_<chain>__<mutation>`, e.g.
 | 10 | `10_dataset_statistics.py` | Dataset statistics and figures |
 | 11 | `11_analysis.py` | Method comparison, statistical tests, figures |
 | 12 | `12_make_zenodo_package.py` | Bundle data and results for Zenodo |
+| 13 | `13_build_report.py` | Fill the report and paper templates with the results; write .md, .docx and .pdf |
 
 ## Installation
 

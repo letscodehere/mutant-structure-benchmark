@@ -179,14 +179,47 @@ def fill(text):
     return text
 
 
+CSS = """
+@page { size: A4; margin: 2.2cm; @bottom-center { content: counter(page); font-size: 9pt; } }
+body { font-family: "DejaVu Serif", Georgia, serif; font-size: 10.5pt; line-height: 1.45; }
+h1 { font-size: 13pt; margin-top: 1.2em; } h2 { font-size: 11.5pt; }
+header h1.title { font-size: 16pt; text-align: center; } p.author, p.date { text-align: center; margin: 0.2em; }
+table { border-collapse: collapse; font-size: 8pt; width: 100%; margin: 0.6em 0; }
+th, td { border-bottom: 1px solid #bbb; padding: 2px 4px; } th { border-bottom: 1.5px solid #333; }
+img { max-width: 100%; } figure { margin: 0.8em 0; } figcaption { font-size: 9pt; }
+code { font-size: 9pt; }
+"""
+
+# The paper numbers its tables independently of the report.
+PAPER_CAPTIONS = {"Table 5. Accuracy of each method": "Table 1. Accuracy of each method",
+                  "Table 8. Molecular dynamics": "Table 2. Molecular dynamics"}
+
+
+def build(source: str, stem: str, captions=None):
+    text = fill((REPORT / source).read_text())
+    for a, b in (captions or {}).items():
+        text = text.replace(a, b)
+    (REPORT / f"{stem}.md").write_text(text)
+    if not shutil.which("pandoc"):
+        print(f"wrote report/{stem}.md (install pandoc for .docx/.pdf)")
+        return
+    subprocess.run(["pandoc", f"{stem}.md", "-o", f"{stem}.docx", "--resource-path=."], cwd=REPORT, check=True)
+    try:
+        from weasyprint import HTML
+        (REPORT / "_style.css").write_text(CSS)
+        subprocess.run(["pandoc", f"{stem}.md", "-s", "-o", f"{stem}.html", "--css=_style.css",
+                        "--resource-path=.", "--metadata", "lang=en"], cwd=REPORT, check=True)
+        HTML(filename=str(REPORT / f"{stem}.html"), base_url=str(REPORT)).write_pdf(str(REPORT / f"{stem}.pdf"))
+        (REPORT / f"{stem}.html").unlink()
+        (REPORT / "_style.css").unlink()
+    except ImportError:
+        pass
+    print(f"wrote report/{stem}.md/.docx/.pdf")
+
+
 def main():
-    text = fill((REPORT / "REPORT_source.md").read_text())
-    (REPORT / "REPORT.md").write_text(text)
-    if shutil.which("pandoc"):
-        subprocess.run(["pandoc", "REPORT.md", "-o", "REPORT.docx", "--resource-path=."], cwd=REPORT, check=True)
-        print("wrote report/REPORT.md and report/REPORT.docx")
-    else:
-        print("wrote report/REPORT.md (install pandoc for the .docx)")
+    build("REPORT_source.md", "REPORT")
+    build("PAPER_source.md", "PAPER", PAPER_CAPTIONS)
 
 
 if __name__ == "__main__":
