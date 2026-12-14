@@ -4,11 +4,10 @@
     "pdbfixer",
     "faspr",
     "evoef2",
-    "modeller"
-  ],
-  "methods_partial": [
+    "modeller",
     "alphafold3"
   ],
+  "methods_partial": [],
   "common_pairs": 100,
   "coverage": {
     "wt_copy": 100,
@@ -18,7 +17,7 @@
     "modeller": 100,
     "openmm_min": 0,
     "openmm_md": 0,
-    "alphafold3": 80
+    "alphafold3": 100
   },
   "friedman": {
     "global_ca_rmsd": {
@@ -29,10 +28,11 @@
         "pdbfixer",
         "faspr",
         "evoef2",
-        "modeller"
+        "modeller",
+        "alphafold3"
       ],
-      "friedman_chi2": 295.84000000000015,
-      "friedman_p": 8.552897441854182e-63
+      "friedman_chi2": 218.23999999999978,
+      "friedman_p": 3.539668809813665e-45
     },
     "local_rmsd": {
       "metric": "local_rmsd",
@@ -42,10 +42,11 @@
         "pdbfixer",
         "faspr",
         "evoef2",
-        "modeller"
+        "modeller",
+        "alphafold3"
       ],
-      "friedman_chi2": 182.0308674827036,
-      "friedman_p": 2.7312410786529636e-38
+      "friedman_chi2": 197.24622669428823,
+      "friedman_p": 1.1026721490949772e-40
     },
     "site_sc_rmsd": {
       "metric": "site_sc_rmsd",
@@ -54,10 +55,11 @@
         "pdbfixer",
         "faspr",
         "evoef2",
-        "modeller"
+        "modeller",
+        "alphafold3"
       ],
-      "friedman_chi2": 8.773333333333358,
-      "friedman_p": 0.03246139690010926
+      "friedman_chi2": 36.026373626373534,
+      "friedman_p": 2.8577700531227966e-07
     },
     "chi1_err": {
       "metric": "chi1_err",
@@ -66,13 +68,13 @@
         "pdbfixer",
         "faspr",
         "evoef2",
-        "modeller"
+        "modeller",
+        "alphafold3"
       ],
-      "friedman_chi2": 6.716666666666697,
-      "friedman_p": 0.08149837222077341
+      "friedman_chi2": 26.033333333333303,
+      "friedman_p": 3.115862176279219e-05
     }
   },
   "replicate_pairs": 34,
-  "partial_alphafold3_pairs": 80,
-  "after_af3_cutoff_pairs": 1
+  "after_af3_cutoff_pairs": 13
 }
