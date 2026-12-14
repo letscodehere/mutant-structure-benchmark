@@ -1,0 +1,6 @@
+pair_id,method,success,error,runtime_s,extra
+1g96_A__3s67_A__V57P,openmm_min,True,,14.3,"{""energy_start_kj"": 5711.503282534859, ""energy_end_kj"": -16390.99380853618}"
+2j82_A__2y09_A__D119A,openmm_min,True,,288.2,"{""energy_start_kj"": 293345.4167289109, ""energy_end_kj"": -36055.14513392987}"
+3sv6_A__3sv7_A__R176K,openmm_min,True,,148.09,"{""energy_start_kj"": 35210.40513702061, ""energy_end_kj"": -27733.16571725683}"
+4wgz_A__2yl0_A__L16A,openmm_min,True,,13.42,"{""energy_start_kj"": 3141.677154524219, ""energy_end_kj"": -15439.342480835741}"
+6rp3_A__6z82_A__M66V,openmm_min,True,,90.9,"{""energy_start_kj"": 8178.955407272564, ""energy_end_kj"": -16564.27822947156}"
