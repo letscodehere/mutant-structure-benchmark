@@ -1,0 +1,6 @@
+pair_id,method,success,error,runtime_s,extra
+1k7c_A__3c1u_A__D192N,openmm_md,True,,3130.28,"{""md_frame_chosen_ps"": 96, ""md_final_ca_drift_A"": 1.241095248429048, ""wallclock_s"": 3130.2764246463776, ""platform"": ""CPU""}"
+3d80_A__1u70_A__L22R,openmm_md,True,,2596.97,"{""md_frame_chosen_ps"": 52, ""md_final_ca_drift_A"": 1.1455875862888694, ""wallclock_s"": 2596.9698984622955, ""platform"": ""CPU""}"
+4bk8_A__4brj_A__T24K,openmm_md,True,,1095.65,"{""md_frame_chosen_ps"": 74, ""md_final_ca_drift_A"": 2.0585659885997196, ""wallclock_s"": 1095.6462564468384, ""platform"": ""CPU""}"
+5f5y_A__5f68_A__W89A,openmm_md,True,,820.37,"{""md_frame_chosen_ps"": 52, ""md_final_ca_drift_A"": 1.1015863539746298, ""wallclock_s"": 820.36949467659, ""platform"": ""CPU""}"
+7mm8_A__7mmc_A__D188A,openmm_md,True,,2385.34,"{""md_frame_chosen_ps"": 76, ""md_final_ca_drift_A"": 1.7226393288668749, ""wallclock_s"": 2385.3364646434784, ""platform"": ""CPU""}"
