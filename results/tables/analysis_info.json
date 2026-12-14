@@ -6,7 +6,9 @@
     "evoef2",
     "modeller"
   ],
-  "methods_partial": [],
+  "methods_partial": [
+    "alphafold3"
+  ],
   "common_pairs": 100,
   "coverage": {
     "wt_copy": 100,
@@ -16,7 +18,7 @@
     "modeller": 100,
     "openmm_min": 0,
     "openmm_md": 0,
-    "alphafold3": 0
+    "alphafold3": 20
   },
   "friedman": {
     "global_ca_rmsd": {
@@ -70,5 +72,7 @@
       "friedman_p": 0.08149837222077341
     }
   },
-  "replicate_pairs": 34
+  "replicate_pairs": 34,
+  "partial_alphafold3_pairs": 20,
+  "after_af3_cutoff_pairs": 0
 }
