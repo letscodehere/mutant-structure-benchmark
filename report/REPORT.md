@@ -409,31 +409,31 @@ Table 8. Molecular dynamics compared with the other methods on the pairs for whi
 
 | Method | Pairs | Global CA RMSD (A) | TM-score | Local RMSD (A) | Mutated side-chain RMSD (A) | chi1 correct | chi1+chi2 correct |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| Wild type, unchanged (reference) | 55 | 0.38 / 0.46 | 0.993 / 0.987 | 0.64 / 0.70 | - | - | - |
-| Naive substitution (PDBFixer) | 55 | 0.38 / 0.46 | 0.993 / 0.987 | 0.64 / 0.73 | 1.05 / 1.51 | 69% [56-83] (n=36) | 47% [30-67] (n=30) |
-| FASPR (side-chain packing) | 55 | 0.38 / 0.46 | 0.993 / 0.987 | 0.64 / 0.73 | 0.86 / 1.31 | 67% [50-81] (n=36) | 60% [43-77] (n=30) |
-| EvoEF2 (BuildMutant) | 55 | 0.38 / 0.46 | 0.993 / 0.987 | 0.70 / 0.80 | 0.67 / 1.17 | 81% [67-92] (n=36) | 60% [43-77] (n=30) |
-| MODELLER (comparative modelling) | 55 | 0.49 / 0.77 | 0.991 / 0.976 | 0.86 / 0.97 | 1.43 / 1.73 | 64% [47-81] (n=36) | 30% [13-47] (n=30) |
-| OpenMM energy minimisation | 55 | 0.46 / 0.56 | 0.990 / 0.985 | 0.72 / 0.82 | 1.00 / 1.40 | 75% [61-89] (n=36) | 50% [33-67] (n=30) |
-| AlphaFold 3 (AlphaFold Server) | 55 | 0.48 / 0.93 | 0.992 / 0.980 | 0.75 / 0.99 | 0.62 / 1.17 | 86% [75-97] (n=36) | 73% [57-87] (n=30) |
-| OpenMM molecular dynamics | 55 | 1.25 / 1.44 | 0.946 / 0.930 | 1.31 / 1.43 | 1.30 / 1.67 | 67% [50-81] (n=36) | 53% [33-70] (n=30) |
+| Wild type, unchanged (reference) | 95 | 0.35 / 0.46 | 0.993 / 0.988 | 0.61 / 0.70 | - | - | - |
+| Naive substitution (PDBFixer) | 95 | 0.35 / 0.46 | 0.993 / 0.988 | 0.61 / 0.72 | 1.13 / 1.51 | 71% [59-81] (n=69) | 53% [40-67] (n=57) |
+| FASPR (side-chain packing) | 95 | 0.35 / 0.46 | 0.993 / 0.988 | 0.61 / 0.72 | 0.98 / 1.40 | 72% [61-83] (n=69) | 58% [46-70] (n=57) |
+| EvoEF2 (BuildMutant) | 95 | 0.35 / 0.46 | 0.993 / 0.988 | 0.68 / 0.80 | 0.81 / 1.24 | 81% [71-90] (n=69) | 58% [46-70] (n=57) |
+| MODELLER (comparative modelling) | 95 | 0.43 / 0.68 | 0.993 / 0.981 | 0.87 / 0.95 | 1.32 / 1.56 | 70% [58-80] (n=69) | 35% [23-47] (n=57) |
+| OpenMM energy minimisation | 95 | 0.44 / 0.55 | 0.990 / 0.985 | 0.72 / 0.81 | 1.17 / 1.40 | 72% [62-83] (n=69) | 51% [39-63] (n=57) |
+| AlphaFold 3 (AlphaFold Server) | 95 | 0.48 / 0.89 | 0.993 / 0.981 | 0.79 / 1.01 | 0.62 / 1.07 | 87% [78-94] (n=69) | 75% [63-86] (n=57) |
+| OpenMM molecular dynamics | 95 | 1.22 / 1.37 | 0.947 / 0.936 | 1.27 / 1.38 | 1.41 / 1.66 | 68% [57-78] (n=69) | 49% [37-61] (n=57) |
 
 Values are median / mean; chi columns give success rate [95% bootstrap CI].
 
 
-Molecular dynamics (MD) results are available for 55 of the 100 pairs.
+Molecular dynamics (MD) results are available for 95 of the 100 pairs.
 The simulations of the remaining, mostly larger proteins were still running
 when this version of the report was built (each pair takes 20-50 minutes of CPU
 time); all tables update automatically when they finish. Table 8 compares all
 methods on exactly these pairs.
 
 MD was the least accurate method overall. The median global CA RMSD to the
-experimental mutant was 1.25 Å, several times
+experimental mutant was 1.22 Å, several times
 larger than for the unchanged wild type on the same pairs (Table 8), and the
 TM-score fell to about 0.95. During the 100 ps free simulation the backbone moved
-by a median of 1.38 Å (CA RMSD) away from its starting position. On the
+by a median of 1.36 Å (CA RMSD) away from its starting position. On the
 mutated side chain MD did about as well as the naive substitution it started from
-(chi1 correct for 67% of residues).
+(chi1 correct for 68% of residues).
 
 This is the expected behaviour of a short simulation, not a failure of the
 software. The simulation removes the protein from its crystal, where neighbouring

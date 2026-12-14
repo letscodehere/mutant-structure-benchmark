@@ -1,1 +1,1 @@
-260ce4340d5260fedd656796ef8c525ac4c7dae8eac24b14665ceaa05f2d8b46  mutant-structure-benchmark-data-v1.zip
+b23b74d20ebf3ca43b37c319da48e25b0fcc24859f579c9880cc9b0b7f31bb16  mutant-structure-benchmark-data-v1.zip

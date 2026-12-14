@@ -19,7 +19,7 @@
     "evoef2": 100,
     "modeller": 100,
     "openmm_min": 100,
-    "openmm_md": 55,
+    "openmm_md": 95,
     "alphafold3": 100
   },
   "friedman": {
@@ -83,6 +83,6 @@
     }
   },
   "replicate_pairs": 34,
-  "partial_openmm_md_pairs": 55,
+  "partial_openmm_md_pairs": 95,
   "after_af3_cutoff_pairs": 13
 }

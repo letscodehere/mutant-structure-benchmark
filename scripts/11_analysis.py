@@ -11,8 +11,9 @@ Statistics used (all standard and simple):
     with Holm correction for multiple comparisons;
   * for chi accuracy (yes/no per pair) the mean is the success rate, and the
     confidence interval comes from the same bootstrap.
-Only pairs for which every compared method produced a model are used, so
-all methods are judged on exactly the same proteins.
+The main comparison uses the methods that produced a model for every pair, so
+all methods are judged on exactly the same proteins. A method with missing
+pairs is compared separately on the pairs it covers (partial_<method> tables).
 """
 import json
 import sys
@@ -196,10 +197,13 @@ def main():
     df = df[df.scored == True]  # noqa: E712
     bench = pd.read_csv(PROCESSED / "benchmark_pairs.csv")
     feats = pd.read_csv(RESULTS / "dataset_stats" / "benchmark_site_features.csv")
-    # methods with predictions for at least 90% of pairs are compared on common pairs
+    # methods with a prediction for every pair form the main comparison; methods
+    # that are still running (or failed on some pairs) are compared on their own pairs
+    for old in TABLES.glob("partial_*"):
+        old.unlink()
     cover = df.groupby("method").pair_id.nunique()
-    methods = [m for m in ORDER if cover.get(m, 0) >= 0.9 * len(bench)]
-    partial = [m for m in ORDER if 0 < cover.get(m, 0) < 0.9 * len(bench)]
+    methods = [m for m in ORDER if cover.get(m, 0) == len(bench)]
+    partial = [m for m in ORDER if 0 < cover.get(m, 0) < len(bench)]
     pairs = set(bench.pair_id)
     for m in methods:
         pairs &= set(df[df.method == m].pair_id)
