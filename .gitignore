@@ -1,0 +1,9 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+# large raw downloads (re-created by scripts 01 and 03)
+data/raw/
+# AlphaFold Server downloads (zips) - only the imported models are kept
+results/alphafold3_server_downloads/
+zenodo/*.zip
+zenodo/*.tar.gz

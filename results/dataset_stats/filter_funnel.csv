@@ -1,0 +1,22 @@
+stage,step,pairs_remaining
+Stage 1 (sequence),all chains,1073785
+Stage 1 (sequence),protein chains,1013224
+Stage 1 (sequence),X-ray protein chains,579450
+Stage 1 (sequence),resolution <= 2.5,363354
+Stage 1 (sequence),length 50-400,279101
+Stage 1 (sequence),standard amino acids only,277442
+Stage 1 (sequence),unique sequences,71170
+Stage 1 (sequence),sequence pairs differing at exactly one position,14833
+Stage 2 (structure QC),removed: mutation not annotated in either entry,13938
+Stage 2 (structure QC),removed: both entries are variants at this site,10221
+Stage 2 (structure QC),removed: annotation does not match an engineered mutation,8595
+Stage 2 (structure QC),removed: R-free above 0.30,8480
+Stage 2 (structure QC),removed: fewer than 90% of residues modelled,7264
+Stage 2 (structure QC),removed: mutation site not modelled,7055
+Stage 2 (structure QC),removed: residue in coordinates does not match sequence,7052
+Stage 2 (structure QC),removed: site or its neighbours incomplete,6725
+Stage 3 (benchmark subset),pairs passing QC (full dataset),6725
+Stage 3 (benchmark subset),single protein chain in both entries,2791
+Stage 3 (benchmark subset),length <= 300,2105
+Stage 3 (benchmark subset),one pair per protein (UniProt),555
+Stage 3 (benchmark subset),random benchmark sample,100

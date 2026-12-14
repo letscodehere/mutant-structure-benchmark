@@ -1,0 +1,10 @@
+status,pairs
+pass,6725
+fail: both entries are variants at this site,3717
+fail: annotation does not match an engineered mutation,1626
+fail: fewer than 90% of residues modelled,1216
+fail: mutation not annotated in either entry,895
+fail: site or its neighbours incomplete,327
+fail: mutation site not modelled,209
+fail: R-free above 0.30,115
+fail: residue in coordinates does not match sequence,3

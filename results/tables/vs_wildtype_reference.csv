@@ -1,0 +1,4 @@
+method,name,global_better,global_worse,local_better,local_worse,pairs
+pdbfixer,Naive substitution (PDBFixer),0,0,0,60,100
+faspr,FASPR (side-chain packing),0,0,1,48,100
+evoef2,EvoEF2 (BuildMutant),0,0,9,75,100

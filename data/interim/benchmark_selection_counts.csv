@@ -1,0 +1,6 @@
+,pairs
+pairs passing QC (full dataset),6725
+single protein chain in both entries,2791
+length <= 300,2105
+one pair per protein (UniProt),555
+random benchmark sample,100

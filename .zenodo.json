@@ -1,0 +1,9 @@
+{
+  "title": "Mutant structure benchmark: PDB wild-type / single-point-mutant structure pairs and an evaluation of mutant structure prediction methods",
+  "upload_type": "dataset",
+  "description": "A dataset of 6,725 pairs of X-ray crystal structures from the Protein Data Bank (snapshot 2026-01-01) in which a wild-type protein and its mutant differ by exactly one amino acid, together with a 100-pair non-redundant benchmark subset, the predicted mutant structures from several methods (PDBFixer, FASPR, EvoEF2, MODELLER, OpenMM energy minimisation and molecular dynamics, AlphaFold 3) and their accuracy scores. Code: https://github.com/letscodehere/mutant-structure-benchmark",
+  "creators": [{"name": "Goswami, Siddharth"}],
+  "license": "cc-by-4.0",
+  "keywords": ["protein structure", "point mutation", "Protein Data Bank", "benchmark", "AlphaFold 3", "MODELLER", "molecular dynamics"],
+  "related_identifiers": [{"identifier": "https://github.com/letscodehere/mutant-structure-benchmark", "relation": "isSupplementedBy", "scheme": "url"}]
+}

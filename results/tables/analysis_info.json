@@ -1,0 +1,72 @@
+{
+  "methods_compared": [
+    "wt_copy",
+    "pdbfixer",
+    "faspr",
+    "evoef2"
+  ],
+  "methods_partial": [
+    "modeller"
+  ],
+  "common_pairs": 100,
+  "coverage": {
+    "wt_copy": 100,
+    "pdbfixer": 100,
+    "faspr": 100,
+    "evoef2": 100,
+    "modeller": 49,
+    "openmm_min": 0,
+    "openmm_md": 0,
+    "alphafold3": 0
+  },
+  "friedman": {
+    "global_ca_rmsd": {
+      "metric": "global_ca_rmsd",
+      "pairs_used": 100,
+      "methods": [
+        "wt_copy",
+        "pdbfixer",
+        "faspr",
+        "evoef2"
+      ],
+      "friedman_chi2": NaN,
+      "friedman_p": NaN
+    },
+    "local_rmsd": {
+      "metric": "local_rmsd",
+      "pairs_used": 100,
+      "methods": [
+        "wt_copy",
+        "pdbfixer",
+        "faspr",
+        "evoef2"
+      ],
+      "friedman_chi2": 84.08805031446543,
+      "friedman_p": 4.0728152785554015e-18
+    },
+    "site_sc_rmsd": {
+      "metric": "site_sc_rmsd",
+      "pairs_used": 92,
+      "methods": [
+        "pdbfixer",
+        "faspr",
+        "evoef2"
+      ],
+      "friedman_chi2": 8.298850574712622,
+      "friedman_p": 0.015773479098278524
+    },
+    "chi1_err": {
+      "metric": "chi1_err",
+      "pairs_used": 72,
+      "methods": [
+        "pdbfixer",
+        "faspr",
+        "evoef2"
+      ],
+      "friedman_chi2": 5.527777777777715,
+      "friedman_p": 0.06304611168027432
+    }
+  },
+  "replicate_pairs": 34,
+  "partial_modeller_pairs": 49
+}
