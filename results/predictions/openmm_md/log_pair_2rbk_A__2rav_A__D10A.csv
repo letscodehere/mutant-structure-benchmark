@@ -1,0 +1,2 @@
+pair_id,method,success,error,runtime_s,extra
+2rbk_A__2rav_A__D10A,openmm_md,True,,3445.84,"{""md_frame_chosen_ps"": 35, ""md_final_ca_drift_A"": 0.8879192548027446, ""wallclock_s"": 3445.8337099552155, ""platform"": ""CPU""}"

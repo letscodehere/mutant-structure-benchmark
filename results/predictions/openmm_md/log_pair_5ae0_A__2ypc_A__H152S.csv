@@ -1,0 +1,2 @@
+pair_id,method,success,error,runtime_s,extra
+5ae0_A__2ypc_A__H152S,openmm_md,True,,2432.21,"{""md_frame_chosen_ps"": 88, ""md_final_ca_drift_A"": 1.9627153156916752, ""wallclock_s"": 2432.200691461563, ""platform"": ""CPU""}"

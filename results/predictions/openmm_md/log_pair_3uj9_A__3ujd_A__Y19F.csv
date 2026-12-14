@@ -1,0 +1,2 @@
+pair_id,method,success,error,runtime_s,extra
+3uj9_A__3ujd_A__Y19F,openmm_md,True,,3645.62,"{""md_frame_chosen_ps"": 67, ""md_final_ca_drift_A"": 1.3610185525293292, ""wallclock_s"": 3645.613438844681, ""platform"": ""CPU""}"

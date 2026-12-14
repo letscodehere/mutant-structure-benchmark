@@ -1,0 +1,2 @@
+pair_id,method,success,error,runtime_s,extra
+1i40_A__2au7_A__R43Q,openmm_md,True,,2443.72,"{""md_frame_chosen_ps"": 72, ""md_final_ca_drift_A"": 3.5071591506531274, ""wallclock_s"": 2443.7114219665527, ""platform"": ""CPU""}"
