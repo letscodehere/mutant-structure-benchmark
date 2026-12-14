@@ -1,7 +1,7 @@
 # Runs the two OpenMM methods (energy minimisation and molecular dynamics) on
 # GitHub's free CPU runners, split into 20 parallel jobs of 5 pairs each.
 # Start it from the "Actions" tab (Run workflow). Each job uploads its
-# predictions as an artifact; scripts/collect_actions_artifacts.py merges them.
+# predictions as an artifact; scripts/collect_actions_artifacts.py merges them (or run the collect-openmm-results workflow, which commits them to the repository).
 name: openmm-benchmark
 
 on:

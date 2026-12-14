@@ -1,0 +1,44 @@
+# Copies the predictions produced by a finished "openmm-benchmark" run into the
+# repository (results/predictions/<method>/) and commits them.
+# Run from the Actions tab with the run id of the finished run.
+name: collect-openmm-results
+
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: "ID of the finished openmm-benchmark run"
+        required: true
+      method:
+        description: "openmm_min or openmm_md"
+        required: true
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: ${{ github.event.inputs.run_id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          pattern: ${{ github.event.inputs.method }}-shard-*
+          path: artifacts
+      - name: Merge shards
+        run: |
+          mkdir -p results/predictions/${{ github.event.inputs.method }}
+          cp artifacts/*/*.pdb results/predictions/${{ github.event.inputs.method }}/
+          cp artifacts/*/*.csv results/predictions/${{ github.event.inputs.method }}/ || true
+          ls results/predictions/${{ github.event.inputs.method }}/*.pdb | wc -l
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add results/predictions/${{ github.event.inputs.method }}
+          git commit -m "Add ${{ github.event.inputs.method }} predictions from run ${{ github.event.inputs.run_id }}" || echo "nothing to commit"
+          git pull --rebase origin main
+          git push origin HEAD:main
