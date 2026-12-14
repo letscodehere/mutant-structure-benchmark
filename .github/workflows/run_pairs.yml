@@ -1,0 +1,41 @@
+# Runs one OpenMM method on a list of named pairs, one job per pair
+# (used to re-run or speed up individual slow pairs).
+name: openmm-selected-pairs
+
+on:
+  workflow_dispatch:
+    inputs:
+      method:
+        description: "openmm_min or openmm_md"
+        required: true
+        default: "openmm_md"
+      pairs:
+        description: "JSON list of pair_ids, e.g. [\"1ris_A__1lou_A__L30A\"]"
+        required: true
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      matrix:
+        pair: ${{ fromJSON(github.event.inputs.pairs) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install
+        run: |
+          pip install -r requirements.txt
+          pip install "git+https://github.com/openmm/pdbfixer.git@v1.12"
+      - name: Run ${{ github.event.inputs.method }} on ${{ matrix.pair }}
+        run: |
+          rm -rf results/predictions/${{ github.event.inputs.method }}
+          python scripts/07_run_methods.py --method ${{ github.event.inputs.method }} --pair ${{ matrix.pair }}
+          mv results/predictions/${{ github.event.inputs.method }}/log.csv results/predictions/${{ github.event.inputs.method }}/log_pair_${{ matrix.pair }}.csv
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ github.event.inputs.method }}-shard-pair-${{ matrix.pair }}
+          path: results/predictions/${{ github.event.inputs.method }}/

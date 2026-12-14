@@ -59,11 +59,14 @@ def main():
     ap.add_argument("--method", required=True, help=f"one of {list(METHODS)} or all_fast")
     ap.add_argument("--shard", default="1/1", help="i/n: run only the i-th of n slices of the pairs")
     ap.add_argument("--workers", type=int, default=1)
+    ap.add_argument("--pair", default=None, help="run a single pair (pair_id) only")
     a = ap.parse_args()
     methods = FAST if a.method == "all_fast" else [a.method]
     bench = pd.read_csv(PROCESSED / "benchmark_pairs.csv")
     i, n = map(int, a.shard.split("/"))
     rows = bench.iloc[i - 1::n].to_dict("records")
+    if a.pair:
+        rows = bench[bench.pair_id == a.pair].to_dict("records")
     for method in methods:
         out_dir = RESULTS / "predictions" / method
         out_dir.mkdir(parents=True, exist_ok=True)
