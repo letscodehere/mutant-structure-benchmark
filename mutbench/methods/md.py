@@ -1,10 +1,13 @@
 """Molecular-mechanics / molecular-dynamics methods (OpenMM 8).
 
 Both start from the PDBFixer mutant (see simple.py), add hydrogens at pH 7 and
-use the AMBER ff14SB force field with the OBC2 implicit-solvent model (water is
-represented as a continuum, which keeps the cost manageable on a CPU).
+use the AMBER ff99SB-ILDN force field with the OBC generalized-Born implicit-
+solvent model (water is represented as a continuum, which keeps the cost
+manageable on a CPU). This combination is used because OpenMM evaluates it
+with a fast native kernel; the newer ff14SB implicit-solvent files use a
+generic custom force that was about 20x slower on our CPUs.
 
-openmm_min : energy minimisation only (up to 2,000 steps). Removes clashes
+openmm_min : energy minimisation only (up to 1,000 steps). Removes clashes
              created by the new side chain; atoms move to the nearest energy minimum.
 openmm_md  : minimisation, then molecular dynamics at 300 K:
                - 20 ps equilibration with the backbone heavy atoms held by
@@ -33,12 +36,12 @@ TIMESTEP = 0.004 * u.picoseconds
 EQUIL_PS = 20
 PROD_PS = 100
 FRAME_PS = 1
-MIN_STEPS = 2000
+MIN_STEPS = 1000
 SEED = 2027
 
 
 def _system(topology):
-    ff = app.ForceField("amber14-all.xml", "implicit/obc2.xml")
+    ff = app.ForceField("amber99sbildn.xml", "amber99_obc.xml")
     return ff.createSystem(topology, nonbondedMethod=app.NoCutoff, constraints=app.HBonds,
                            hydrogenMass=1.5 * u.amu)
 

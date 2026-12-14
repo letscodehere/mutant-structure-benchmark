@@ -174,7 +174,8 @@ Notes on the less obvious choices:
   as the template and the mutant sequence as the target. It builds 5 models and I
   keep the one with the lowest DOPE score.
 * **OpenMM energy minimisation** starts from the PDBFixer model and relaxes all
-  atoms (AMBER ff14SB force field, implicit water model OBC2).
+  atoms for up to 1,000 steps (AMBER ff99SB-ILDN force field with the OBC
+  implicit water model).
 * **OpenMM molecular dynamics** starts the same way, then simulates the protein at
   300 K: 20 ps with the backbone gently held in place, then 100 ps of free
   simulation. The prediction is the snapshot closest to the average structure of
@@ -338,6 +339,6 @@ files in the repository.
 5. Huang X, Pearce R, Zhang Y. FASPR: an open-source tool for fast and accurate protein side-chain packing. *Bioinformatics* 2020;36:3758-3765.
 6. Huang X, Pearce R, Zhang Y. EvoEF2: accurate and fast energy function for computational protein design. *Bioinformatics* 2020;36:1135-1142.
 7. Zhang Y, Skolnick J. TM-align: a protein structure alignment algorithm based on the TM-score. *Nucleic Acids Res* 2005;33:2302-2309.
-8. Maier JA et al. ff14SB: improving the accuracy of protein side chain and backbone parameters from ff99SB. *J Chem Theory Comput* 2015;11:3696-3713.
+8. Lindorff-Larsen K et al. Improved side-chain torsion potentials for the Amber ff99SB protein force field. *Proteins* 2010;78:1950-1958.
 9. Onufriev A, Bashford D, Case DA. Exploring protein native states and large-scale conformational changes with a modified generalized Born model. *Proteins* 2004;55:383-394.
 10. Shen MY, Sali A. Statistical potential for assessment and prediction of protein structures. *Protein Sci* 2006;15:2507-2524.

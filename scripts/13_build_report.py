@@ -80,8 +80,8 @@ def t_methods():
 | FASPR | specialised: side-chain packing | mutated side chain only | Dunbrack 2010 rotamer library |
 | EvoEF2 BuildMutant | specialised: energy-based mutant builder | mutated and neighbouring side chains | 10 optimisation rounds |
 | MODELLER 10.9 | general: comparative modelling | whole model rebuilt from the wild-type template | 5 models, lowest DOPE score kept |
-| OpenMM 8.6 minimisation | molecular mechanics | all atoms, to the nearest energy minimum | AMBER ff14SB, OBC2 implicit water |
-| OpenMM 8.6 molecular dynamics | molecular dynamics | all atoms, 120 ps at 300 K | AMBER ff14SB, OBC2, 4 fs steps |
+| OpenMM 8.6 minimisation | molecular mechanics | all atoms, to the nearest energy minimum | AMBER ff99SB-ILDN, OBC implicit water |
+| OpenMM 8.6 molecular dynamics | molecular dynamics | all atoms, 120 ps at 300 K | AMBER ff99SB-ILDN, OBC, 4 fs steps |
 | AlphaFold 3 | general: deep learning | whole structure predicted | mutant sequence + wild-type template, AlphaFold Server |
 | Second experimental structure | reference | - | independent crystal structure of the same mutant (34 pairs) |"""
 
