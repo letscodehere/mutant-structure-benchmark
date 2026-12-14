@@ -18,7 +18,7 @@
     "modeller": 100,
     "openmm_min": 0,
     "openmm_md": 0,
-    "alphafold3": 20
+    "alphafold3": 40
   },
   "friedman": {
     "global_ca_rmsd": {
@@ -73,6 +73,6 @@
     }
   },
   "replicate_pairs": 34,
-  "partial_alphafold3_pairs": 20,
+  "partial_alphafold3_pairs": 40,
   "after_af3_cutoff_pairs": 0
 }
