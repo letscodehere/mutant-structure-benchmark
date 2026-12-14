@@ -4,4 +4,5 @@ faspr,FASPR (side-chain packing),0,0,0,4,100
 evoef2,EvoEF2 (BuildMutant),0,0,12,56,100
 modeller,MODELLER (comparative modelling),3,83,5,95,100
 openmm_min,OpenMM energy minimisation,3,96,7,88,100
+openmm_md,OpenMM molecular dynamics,1,99,3,97,100
 alphafold3,AlphaFold 3 (AlphaFold Server),26,64,21,77,100

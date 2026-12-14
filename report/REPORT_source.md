@@ -29,7 +29,8 @@ The main findings are:
    right for {{M:alphafold3:chi1_ok_pct}} of mutated residues, against
    {{M:evoef2:chi1_ok_pct}} for the best specialised tool (EvoEF2) and
    {{M:pdbfixer:chi1_ok_pct}} for the naive baseline. However, its lead over
-   EvoEF2 is only borderline significant, and on the 13
+   EvoEF2 was not statistically significant after correction for multiple
+   comparisons, and on the 13
    mutants released after AlphaFold 3's training data cut-off, it was no
    better than EvoEF2. Part of its advantage may come from having seen
    these proteins during training.
@@ -255,19 +256,19 @@ differ (Figure 4).
   of the naive substitution (Wilcoxon, Holm-corrected p = {{P:site_sc_rmsd:pdbfixer:alphafold3}}),
   FASPR (p = {{P:site_sc_rmsd:faspr:alphafold3}}) and MODELLER
   (p = {{P:site_sc_rmsd:modeller:alphafold3}}). Against EvoEF2 the difference is
-  smaller and only borderline significant (p = {{P:site_sc_rmsd:evoef2:alphafold3}}).
+  smaller and not significant after correction (p = {{P:site_sc_rmsd:evoef2:alphafold3}}).
 * **EvoEF2** was the best of the specialised tools (median side-chain RMSD
   {{M:evoef2:site_sc_rmsd_median}} Å, chi1 correct for {{M:evoef2:chi1_ok_pct}}).
   It beat the naive PDBFixer substitution on most pairs, but after correcting
-  for the many comparisons between methods this is only borderline
+  for the many comparisons between methods this is not statistically
   significant (p = {{P:site_sc_rmsd:pdbfixer:evoef2}}); the same holds against
   MODELLER (p = {{P:site_sc_rmsd:evoef2:modeller}}).
 * **FASPR** was in between (median {{M:faspr:site_sc_rmsd_median}} Å). Its
   differences from EvoEF2 and from PDBFixer were not statistically significant
   on 100 pairs.
-* **MODELLER** produced the least accurate side chains among the predictors
-  (median {{M:modeller:site_sc_rmsd_median}} Å; chi1 and chi2 both correct in only
-  {{M:modeller:chi12_ok_pct}} of cases).
+* **MODELLER** got chi1 and chi2 both right less often than any other method
+  (median side-chain RMSD {{M:modeller:site_sc_rmsd_median}} Å; chi1 and chi2 both
+  correct in only {{M:modeller:chi12_ok_pct}} of cases).
 * **OpenMM energy minimisation** hardly improved the naive PDBFixer side chains
   (median {{M:openmm_min:site_sc_rmsd_median}} Å against
   {{M:pdbfixer:site_sc_rmsd_median}} Å; chi1 correct for
@@ -309,17 +310,12 @@ be shaped by crystal contacts that no method models.
 
 ## 4.5 Molecular dynamics
 
-{{TABLE:md}}
-
-Molecular dynamics (MD) results are available for {{N:openmm_md}} of the 100 pairs.
-The simulations of the remaining, mostly larger proteins were still running
-when this version of the report was built (each pair takes 20-50 minutes of CPU
-time); all tables update automatically when they finish. Table 8 compares all
-methods on exactly these pairs.
+Molecular dynamics (MD) was run on all 100 pairs (each pair takes 20-50 minutes
+of CPU time), and its results are included in Table 5 with the other methods.
 
 MD was the least accurate method overall. The median global CA RMSD to the
 experimental mutant was {{M:openmm_md:global_ca_rmsd_median}} Å, several times
-larger than for the unchanged wild type on the same pairs (Table 8), and the
+larger than for the unchanged wild type (Table 5), and the
 TM-score fell to about 0.95. During the 100 ps free simulation the backbone moved
 by a median of {{MDDRIFT}} Å (CA RMSD) away from its starting position. On the
 mutated side chain MD did about as well as the naive substitution it started from

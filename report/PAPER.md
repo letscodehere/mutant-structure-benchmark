@@ -22,7 +22,7 @@ not separate the methods: returning the wild-type structure unchanged already
 scored a median TM-score of 0.99. The useful signal is local. AlphaFold 3 placed
 the mutated side chain most accurately (chi1 correct for
 88% of residues, against 82% for
-EvoEF2). Its advantage over EvoEF2 was only borderline significant, and it
+EvoEF2). Its advantage over EvoEF2 was not significant after correction, and it
 disappeared on mutants released after AlphaFold 3's training cut-off. Methods
 that rebuild or simulate the whole protein moved regions that the mutation did
 not affect away from the experimental structure. The dataset, code and all
@@ -191,23 +191,8 @@ Table 1. Accuracy of each method on the benchmark pairs.
 | EvoEF2 (BuildMutant) | 100 | 0.35 / 0.46 | 0.993 / 0.988 | 0.67 / 0.80 | 0.80 / 1.20 | 82% [74-90] (n=72) | 59% [47-71] (n=59) |
 | MODELLER (comparative modelling) | 100 | 0.45 / 0.68 | 0.992 / 0.981 | 0.87 / 0.94 | 1.27 / 1.54 | 71% [60-81] (n=72) | 36% [24-47] (n=59) |
 | OpenMM energy minimisation | 100 | 0.44 / 0.56 | 0.990 / 0.985 | 0.71 / 0.82 | 1.12 / 1.37 | 72% [61-83] (n=72) | 51% [37-63] (n=59) |
-| AlphaFold 3 (AlphaFold Server) | 100 | 0.48 / 0.88 | 0.992 / 0.981 | 0.79 / 1.00 | 0.61 / 1.03 | 88% [79-94] (n=72) | 76% [64-86] (n=59) |
-
-Values are median / mean; chi columns give success rate [95% bootstrap CI].
-
-
-Table 2. Molecular dynamics compared with the other methods on the pairs for which the simulation has finished.
-
-| Method | Pairs | Global CA RMSD (A) | TM-score | Local RMSD (A) | Mutated side-chain RMSD (A) | chi1 correct | chi1+chi2 correct |
-|---|---:|---:|---:|---:|---:|---:|---:|
-| Wild type, unchanged (reference) | 95 | 0.35 / 0.46 | 0.993 / 0.988 | 0.61 / 0.70 | - | - | - |
-| Naive substitution (PDBFixer) | 95 | 0.35 / 0.46 | 0.993 / 0.988 | 0.61 / 0.72 | 1.13 / 1.51 | 71% [59-81] (n=69) | 53% [40-67] (n=57) |
-| FASPR (side-chain packing) | 95 | 0.35 / 0.46 | 0.993 / 0.988 | 0.61 / 0.72 | 0.98 / 1.40 | 72% [61-83] (n=69) | 58% [46-70] (n=57) |
-| EvoEF2 (BuildMutant) | 95 | 0.35 / 0.46 | 0.993 / 0.988 | 0.68 / 0.80 | 0.81 / 1.24 | 81% [71-90] (n=69) | 58% [46-70] (n=57) |
-| MODELLER (comparative modelling) | 95 | 0.43 / 0.68 | 0.993 / 0.981 | 0.87 / 0.95 | 1.32 / 1.56 | 70% [58-80] (n=69) | 35% [23-47] (n=57) |
-| OpenMM energy minimisation | 95 | 0.44 / 0.55 | 0.990 / 0.985 | 0.72 / 0.81 | 1.17 / 1.40 | 72% [62-83] (n=69) | 51% [39-63] (n=57) |
-| AlphaFold 3 (AlphaFold Server) | 95 | 0.48 / 0.89 | 0.993 / 0.981 | 0.79 / 1.01 | 0.62 / 1.07 | 87% [78-94] (n=69) | 75% [63-86] (n=57) |
-| OpenMM molecular dynamics | 95 | 1.22 / 1.37 | 0.947 / 0.936 | 1.27 / 1.38 | 1.41 / 1.66 | 68% [57-78] (n=69) | 49% [37-61] (n=57) |
+| OpenMM molecular dynamics | 100 | 1.23 / 1.38 | 0.947 / 0.936 | 1.29 / 1.40 | 1.41 / 1.70 | 68% [57-79] (n=72) | 49% [36-63] (n=59) |
+| AlphaFold 3 (AlphaFold Server) | 100 | 0.48 / 0.88 | 0.992 / 0.981 | 0.79 / 1.00 | 0.61 / 1.03 | 88% [79-94] (n=72) | 76% [66-86] (n=59) |
 
 Values are median / mean; chi columns give success rate [95% bootstrap CI].
 
@@ -220,8 +205,8 @@ than the wild type: AlphaFold 3 had a higher global CA RMSD than the wild type o
 64 of 100 pairs, MODELLER on
 83 and energy minimisation on
 96. MD moved furthest, with a median global CA RMSD
-of 1.22 Å; during the 100 ps simulation the
-backbone drifted a median 1.36 Å from its starting position.
+of 1.23 Å; during the 100 ps simulation the
+backbone drifted a median 1.37 Å from its starting position.
 
 The local RMSD around the mutation tells the same story. No method placed the
 neighbourhood of the mutation closer to the experiment than the unchanged wild
@@ -238,13 +223,13 @@ here the methods differ (Figures 2 and 3). AlphaFold 3 was most accurate: median
 side-chain RMSD 0.61 Å, chi1 correct for
 88% and chi1+chi2 for 76% of
 residues. It was clearly better than the naive substitution (Holm-corrected
-p = 7.1e-06), FASPR
-(p = 0.013) and MODELLER
-(p = 5.7e-06). Against EvoEF2, the best
+p = 9.7e-06), FASPR
+(p = 0.018) and MODELLER
+(p = 7.6e-06). Against EvoEF2, the best
 specialised tool (median 0.80 Å, chi1
-82%), the difference was only borderline
-(p = 0.046). MODELLER had the least accurate side
-chains of the predictors (chi1+chi2 correct for 36%).
+82%), the difference was not significant after correction
+(p = 0.059). MODELLER most often got chi2 wrong
+(chi1+chi2 correct for only 36%).
 Energy minimisation barely changed the naive side chains (chi1
 72% against 71%), because it
 only moves atoms to the nearest energy minimum and cannot jump to a different

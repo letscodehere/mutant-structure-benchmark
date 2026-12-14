@@ -29,7 +29,8 @@ The main findings are:
    right for 88% of mutated residues, against
    82% for the best specialised tool (EvoEF2) and
    71% for the naive baseline. However, its lead over
-   EvoEF2 is only borderline significant, and on the 13
+   EvoEF2 was not statistically significant after correction for multiple
+   comparisons, and on the 13
    mutants released after AlphaFold 3's training data cut-off, it was no
    better than EvoEF2. Part of its advantage may come from having seen
    these proteins during training.
@@ -287,7 +288,8 @@ Table 5. Accuracy of each method on the benchmark pairs.
 | EvoEF2 (BuildMutant) | 100 | 0.35 / 0.46 | 0.993 / 0.988 | 0.67 / 0.80 | 0.80 / 1.20 | 82% [74-90] (n=72) | 59% [47-71] (n=59) |
 | MODELLER (comparative modelling) | 100 | 0.45 / 0.68 | 0.992 / 0.981 | 0.87 / 0.94 | 1.27 / 1.54 | 71% [60-81] (n=72) | 36% [24-47] (n=59) |
 | OpenMM energy minimisation | 100 | 0.44 / 0.56 | 0.990 / 0.985 | 0.71 / 0.82 | 1.12 / 1.37 | 72% [61-83] (n=72) | 51% [37-63] (n=59) |
-| AlphaFold 3 (AlphaFold Server) | 100 | 0.48 / 0.88 | 0.992 / 0.981 | 0.79 / 1.00 | 0.61 / 1.03 | 88% [79-94] (n=72) | 76% [64-86] (n=59) |
+| OpenMM molecular dynamics | 100 | 1.23 / 1.38 | 0.947 / 0.936 | 1.29 / 1.40 | 1.41 / 1.70 | 68% [57-79] (n=72) | 49% [36-63] (n=59) |
+| AlphaFold 3 (AlphaFold Server) | 100 | 0.48 / 0.88 | 0.992 / 0.981 | 0.79 / 1.00 | 0.61 / 1.03 | 88% [79-94] (n=72) | 76% [66-86] (n=59) |
 
 Values are median / mean; chi columns give success rate [95% bootstrap CI].
 
@@ -321,6 +323,7 @@ Table 6. Number of pairs (out of 100) where a method is closer to the experiment
 | EvoEF2 (BuildMutant) | 0 / 0 | 12 / 56 |
 | MODELLER (comparative modelling) | 3 / 83 | 5 / 95 |
 | OpenMM energy minimisation | 3 / 96 | 7 / 88 |
+| OpenMM molecular dynamics | 1 / 99 | 3 / 97 |
 | AlphaFold 3 (AlphaFold Server) | 26 / 64 | 21 / 77 |
 
 ## 4.2 The mutated side chain
@@ -334,22 +337,22 @@ differ (Figure 4).
   side-chain RMSD 0.61 Å, chi1 correct for
   88%, chi1 and chi2 both correct for
   76%). Its side-chain RMSD was clearly lower than that
-  of the naive substitution (Wilcoxon, Holm-corrected p = 7.1e-06),
-  FASPR (p = 0.013) and MODELLER
-  (p = 5.7e-06). Against EvoEF2 the difference is
-  smaller and only borderline significant (p = 0.046).
+  of the naive substitution (Wilcoxon, Holm-corrected p = 9.7e-06),
+  FASPR (p = 0.018) and MODELLER
+  (p = 7.6e-06). Against EvoEF2 the difference is
+  smaller and not significant after correction (p = 0.059).
 * **EvoEF2** was the best of the specialised tools (median side-chain RMSD
   0.80 Å, chi1 correct for 82%).
   It beat the naive PDBFixer substitution on most pairs, but after correcting
-  for the many comparisons between methods this is only borderline
-  significant (p = 0.050); the same holds against
-  MODELLER (p = 0.061).
+  for the many comparisons between methods this is not statistically
+  significant (p = 0.065); the same holds against
+  MODELLER (p = 0.081).
 * **FASPR** was in between (median 0.95 Å). Its
   differences from EvoEF2 and from PDBFixer were not statistically significant
   on 100 pairs.
-* **MODELLER** produced the least accurate side chains among the predictors
-  (median 1.27 Å; chi1 and chi2 both correct in only
-  36% of cases).
+* **MODELLER** got chi1 and chi2 both right less often than any other method
+  (median side-chain RMSD 1.27 Å; chi1 and chi2 both
+  correct in only 36% of cases).
 * **OpenMM energy minimisation** hardly improved the naive PDBFixer side chains
   (median 1.12 Å against
   1.12 Å; chi1 correct for
@@ -373,11 +376,12 @@ Table 7. The 34 pairs that have a second experimental structure of the mutant. T
 | Method | Pairs | Global CA RMSD (A) | TM-score | Local RMSD (A) | Mutated side-chain RMSD (A) | chi1 correct | chi1+chi2 correct |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | Wild type, unchanged (reference) | 34 | 0.37 / 0.48 | 0.994 / 0.989 | 0.61 / 0.81 | - | - | - |
-| Naive substitution (PDBFixer) | 34 | 0.37 / 0.48 | 0.994 / 0.989 | 0.61 / 0.83 | 1.11 / 1.55 | 77% [62-92] (n=26) | 52% [33-71] (n=21) |
-| FASPR (side-chain packing) | 34 | 0.37 / 0.48 | 0.994 / 0.989 | 0.61 / 0.83 | 1.12 / 1.38 | 69% [50-85] (n=26) | 52% [29-71] (n=21) |
-| EvoEF2 (BuildMutant) | 34 | 0.37 / 0.48 | 0.994 / 0.989 | 0.65 / 0.86 | 0.81 / 1.20 | 85% [69-96] (n=26) | 62% [43-81] (n=21) |
-| MODELLER (comparative modelling) | 34 | 0.54 / 0.66 | 0.992 / 0.986 | 0.83 / 1.05 | 1.43 / 1.75 | 65% [46-81] (n=26) | 29% [10-48] (n=21) |
-| OpenMM energy minimisation | 34 | 0.44 / 0.57 | 0.990 / 0.986 | 0.67 / 0.89 | 1.15 / 1.46 | 77% [62-92] (n=26) | 48% [24-71] (n=21) |
+| Naive substitution (PDBFixer) | 34 | 0.37 / 0.48 | 0.994 / 0.989 | 0.61 / 0.83 | 1.11 / 1.55 | 77% [58-92] (n=26) | 52% [33-76] (n=21) |
+| FASPR (side-chain packing) | 34 | 0.37 / 0.48 | 0.994 / 0.989 | 0.61 / 0.83 | 1.12 / 1.38 | 69% [50-85] (n=26) | 52% [33-71] (n=21) |
+| EvoEF2 (BuildMutant) | 34 | 0.37 / 0.48 | 0.994 / 0.989 | 0.65 / 0.86 | 0.81 / 1.20 | 85% [69-96] (n=26) | 62% [38-81] (n=21) |
+| MODELLER (comparative modelling) | 34 | 0.54 / 0.66 | 0.992 / 0.986 | 0.83 / 1.05 | 1.43 / 1.75 | 65% [46-85] (n=26) | 29% [10-48] (n=21) |
+| OpenMM energy minimisation | 34 | 0.44 / 0.57 | 0.990 / 0.986 | 0.67 / 0.89 | 1.15 / 1.46 | 77% [62-92] (n=26) | 48% [29-71] (n=21) |
+| OpenMM molecular dynamics | 34 | 1.12 / 1.35 | 0.951 / 0.943 | 1.42 / 1.50 | 1.62 / 1.86 | 58% [38-73] (n=26) | 29% [10-48] (n=21) |
 | AlphaFold 3 (AlphaFold Server) | 34 | 0.47 / 0.68 | 0.993 / 0.986 | 0.82 / 1.06 | 0.87 / 1.22 | 85% [69-96] (n=26) | 76% [57-90] (n=21) |
 | Second experimental structure (reference) | 34 | 0.27 / 0.48 | 0.995 / 0.986 | 0.57 / 0.89 | 0.34 / 0.85 | 88% [77-100] (n=26) | 71% [52-90] (n=21) |
 
@@ -405,33 +409,14 @@ be shaped by crystal contacts that no method models.
 
 ## 4.5 Molecular dynamics
 
-Table 8. Molecular dynamics compared with the other methods on the pairs for which the simulation has finished.
-
-| Method | Pairs | Global CA RMSD (A) | TM-score | Local RMSD (A) | Mutated side-chain RMSD (A) | chi1 correct | chi1+chi2 correct |
-|---|---:|---:|---:|---:|---:|---:|---:|
-| Wild type, unchanged (reference) | 95 | 0.35 / 0.46 | 0.993 / 0.988 | 0.61 / 0.70 | - | - | - |
-| Naive substitution (PDBFixer) | 95 | 0.35 / 0.46 | 0.993 / 0.988 | 0.61 / 0.72 | 1.13 / 1.51 | 71% [59-81] (n=69) | 53% [40-67] (n=57) |
-| FASPR (side-chain packing) | 95 | 0.35 / 0.46 | 0.993 / 0.988 | 0.61 / 0.72 | 0.98 / 1.40 | 72% [61-83] (n=69) | 58% [46-70] (n=57) |
-| EvoEF2 (BuildMutant) | 95 | 0.35 / 0.46 | 0.993 / 0.988 | 0.68 / 0.80 | 0.81 / 1.24 | 81% [71-90] (n=69) | 58% [46-70] (n=57) |
-| MODELLER (comparative modelling) | 95 | 0.43 / 0.68 | 0.993 / 0.981 | 0.87 / 0.95 | 1.32 / 1.56 | 70% [58-80] (n=69) | 35% [23-47] (n=57) |
-| OpenMM energy minimisation | 95 | 0.44 / 0.55 | 0.990 / 0.985 | 0.72 / 0.81 | 1.17 / 1.40 | 72% [62-83] (n=69) | 51% [39-63] (n=57) |
-| AlphaFold 3 (AlphaFold Server) | 95 | 0.48 / 0.89 | 0.993 / 0.981 | 0.79 / 1.01 | 0.62 / 1.07 | 87% [78-94] (n=69) | 75% [63-86] (n=57) |
-| OpenMM molecular dynamics | 95 | 1.22 / 1.37 | 0.947 / 0.936 | 1.27 / 1.38 | 1.41 / 1.66 | 68% [57-78] (n=69) | 49% [37-61] (n=57) |
-
-Values are median / mean; chi columns give success rate [95% bootstrap CI].
-
-
-Molecular dynamics (MD) results are available for 95 of the 100 pairs.
-The simulations of the remaining, mostly larger proteins were still running
-when this version of the report was built (each pair takes 20-50 minutes of CPU
-time); all tables update automatically when they finish. Table 8 compares all
-methods on exactly these pairs.
+Molecular dynamics (MD) was run on all 100 pairs (each pair takes 20-50 minutes
+of CPU time), and its results are included in Table 5 with the other methods.
 
 MD was the least accurate method overall. The median global CA RMSD to the
-experimental mutant was 1.22 Å, several times
-larger than for the unchanged wild type on the same pairs (Table 8), and the
+experimental mutant was 1.23 Å, several times
+larger than for the unchanged wild type (Table 5), and the
 TM-score fell to about 0.95. During the 100 ps free simulation the backbone moved
-by a median of 1.36 Å (CA RMSD) away from its starting position. On the
+by a median of 1.37 Å (CA RMSD) away from its starting position. On the
 mutated side chain MD did about as well as the naive substitution it started from
 (chi1 correct for 68% of residues).
 

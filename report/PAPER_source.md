@@ -22,7 +22,7 @@ not separate the methods: returning the wild-type structure unchanged already
 scored a median TM-score of 0.99. The useful signal is local. AlphaFold 3 placed
 the mutated side chain most accurately (chi1 correct for
 {{M:alphafold3:chi1_ok_pct}} of residues, against {{M:evoef2:chi1_ok_pct}} for
-EvoEF2). Its advantage over EvoEF2 was only borderline significant, and it
+EvoEF2). Its advantage over EvoEF2 was not significant after correction, and it
 disappeared on mutants released after AlphaFold 3's training cut-off. Methods
 that rebuild or simulate the whole protein moved regions that the mutation did
 not affect away from the experimental structure. The dataset, code and all
@@ -183,8 +183,6 @@ accessibility below 20%).
 
 {{TABLE:main}}
 
-{{TABLE:md}}
-
 PDBFixer, FASPR and EvoEF2 never move the backbone, so their global RMSD and
 TM-score are identical to those of the unchanged wild type on all 100 pairs
 (Table 1). The median TM-score is 0.99 whatever these methods do, so global scores
@@ -215,9 +213,9 @@ p = {{P:site_sc_rmsd:pdbfixer:alphafold3}}), FASPR
 (p = {{P:site_sc_rmsd:faspr:alphafold3}}) and MODELLER
 (p = {{P:site_sc_rmsd:modeller:alphafold3}}). Against EvoEF2, the best
 specialised tool (median {{M:evoef2:site_sc_rmsd_median}} Å, chi1
-{{M:evoef2:chi1_ok_pct}}), the difference was only borderline
-(p = {{P:site_sc_rmsd:evoef2:alphafold3}}). MODELLER had the least accurate side
-chains of the predictors (chi1+chi2 correct for {{M:modeller:chi12_ok_pct}}).
+{{M:evoef2:chi1_ok_pct}}), the difference was not significant after correction
+(p = {{P:site_sc_rmsd:evoef2:alphafold3}}). MODELLER most often got chi2 wrong
+(chi1+chi2 correct for only {{M:modeller:chi12_ok_pct}}).
 Energy minimisation barely changed the naive side chains (chi1
 {{M:openmm_min:chi1_ok_pct}} against {{M:pdbfixer:chi1_ok_pct}}), because it
 only moves atoms to the nearest energy minimum and cannot jump to a different
