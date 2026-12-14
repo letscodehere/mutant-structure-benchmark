@@ -18,20 +18,25 @@ minimisation, OpenMM molecular dynamics, and AlphaFold 3.
 The main findings are:
 
 1. **A single mutation rarely changes the overall structure.** The median CA
-   RMSD between wild type and mutant is 0.36 Å, about the same as the
-   difference between two independent crystal structures of the *same* mutant.
+   RMSD between wild type and mutant is 0.36 Å, only a little more than the
+   difference between two independent crystal structures of the *same*
+   mutant (0.27 Å).
 2. **Global scores cannot tell the methods apart.** Every method that keeps the
    wild-type backbone gets exactly the same global RMSD and TM-score as simply
    returning the wild-type structure. The useful comparison is local: the
    mutated side chain and its neighbours.
-3. **On the mutated side chain, EvoEF2 was the most accurate** (correct chi1 angle for
-   {{M:evoef2:chi1_ok_pct}} of residues, versus {{M:pdbfixer:chi1_ok_pct}} for
-   the naive baseline). The differences between the side-chain methods are
-   modest and only some are statistically significant.
-4. **Methods that move the whole structure made it worse.** MODELLER, which
-   rebuilds the full model, and molecular dynamics, which lets the structure
-   move, both ended further from the experimental mutant than the unchanged
-   wild type.
+3. **AlphaFold 3 placed the mutated side chain best.** It got the chi1 angle
+   right for {{M:alphafold3:chi1_ok_pct}} of mutated residues, against
+   {{M:evoef2:chi1_ok_pct}} for the best specialised tool (EvoEF2) and
+   {{M:pdbfixer:chi1_ok_pct}} for the naive baseline. However, its lead over
+   EvoEF2 is only borderline significant, and on the 13
+   mutants released after AlphaFold 3's training data cut-off, it was no
+   better than EvoEF2. Part of its advantage may come from having seen
+   these proteins during training.
+4. **Methods that move the whole structure made the rest of the protein
+   worse.** AlphaFold 3, MODELLER and molecular dynamics all ended further
+   from the experimental mutant than the unchanged wild type on most pairs,
+   because they change regions that the mutation did not affect.
 
 {{AF3_STATUS}}
 
@@ -220,14 +225,19 @@ error distributions, which are strongly skewed.
 their global CA RMSD and TM-score are *identical* to those of the unchanged wild
 type on all 100 pairs. These scores are therefore not informative for comparing
 methods: the median TM-score is above 0.99 even when nothing is predicted.
-{{TEXT:global_movers}}
+The methods that rebuild the whole structure were worse than doing nothing:
+AlphaFold 3 had a higher global CA RMSD than the unchanged wild type on 64 of 100
+pairs (median {{M:alphafold3:global_ca_rmsd_median}} Å against
+{{M:wt_copy:global_ca_rmsd_median}} Å), and MODELLER on 83.
 
 **Local structure around the mutation.** The local RMSD (all atoms of residues
 within 8 Å of the mutation) shows the same pattern. No method placed the
 neighbourhood closer to the experimental mutant than the unchanged wild type.
 Methods that change more atoms tend to score worse: EvoEF2 repacks the
 neighbouring side chains and is worse than the wild type on 56 of 100 pairs and
-better on 12 (Table 6). {{TEXT:local_movers}}
+better on 12 (Table 6). AlphaFold 3 was worse than the wild type on
+{{VS:alphafold3:local_worse}} pairs, OpenMM energy minimisation on
+{{VS:openmm_min:local_worse}} and MODELLER on {{VS:modeller:local_worse}}.
 
 {{TABLE:vs_wt}}
 
@@ -238,10 +248,19 @@ differ (Figure 4).
 
 ![Figure 4. Fraction of mutated residues whose chi1 (blue) and both chi1 and chi2 (orange) side-chain angles are within 40 degrees of the experimental structure. Error bars: 95% bootstrap confidence intervals.](figures/fig4_chi_accuracy.png)
 
-* **EvoEF2** gave the most accurate mutated side chains (median side-chain RMSD
+* **AlphaFold 3** gave the most accurate mutated side chains (median
+  side-chain RMSD {{M:alphafold3:site_sc_rmsd_median}} Å, chi1 correct for
+  {{M:alphafold3:chi1_ok_pct}}, chi1 and chi2 both correct for
+  {{M:alphafold3:chi12_ok_pct}}). Its side-chain RMSD was clearly lower than that
+  of the naive substitution (Wilcoxon, Holm-corrected p = {{P:site_sc_rmsd:pdbfixer:alphafold3}}),
+  FASPR (p = {{P:site_sc_rmsd:faspr:alphafold3}}) and MODELLER
+  (p = {{P:site_sc_rmsd:modeller:alphafold3}}). Against EvoEF2 the difference is
+  smaller and only borderline significant (p = {{P:site_sc_rmsd:evoef2:alphafold3}}).
+* **EvoEF2** was the best of the specialised tools (median side-chain RMSD
   {{M:evoef2:site_sc_rmsd_median}} Å, chi1 correct for {{M:evoef2:chi1_ok_pct}}).
-  It was significantly better than the naive PDBFixer substitution
-  (Wilcoxon, Holm-corrected p = {{P:site_sc_rmsd:pdbfixer:evoef2}}) and than
+  It beat the naive PDBFixer substitution on most pairs, but after correcting
+  for the many comparisons between methods this is only borderline
+  significant (p = {{P:site_sc_rmsd:pdbfixer:evoef2}}); the same holds against
   MODELLER (p = {{P:site_sc_rmsd:evoef2:modeller}}).
 * **FASPR** was in between (median {{M:faspr:site_sc_rmsd_median}} Å). Its
   differences from EvoEF2 and from PDBFixer were not statistically significant
@@ -249,7 +268,16 @@ differ (Figure 4).
 * **MODELLER** produced the least accurate side chains among the predictors
   (median {{M:modeller:site_sc_rmsd_median}} Å; chi1 and chi2 both correct in only
   {{M:modeller:chi12_ok_pct}} of cases).
-{{TEXT:md_sidechain}}
+* **OpenMM energy minimisation** hardly improved the naive PDBFixer side chains
+  (median {{M:openmm_min:site_sc_rmsd_median}} Å against
+  {{M:pdbfixer:site_sc_rmsd_median}} Å; chi1 correct for
+  {{M:openmm_min:chi1_ok_pct}} against {{M:pdbfixer:chi1_ok_pct}}).
+  Minimisation only moves atoms "downhill" to the nearest energy minimum, so a
+  side chain that starts in the wrong rotamer stays in it. Minimisation also
+  shifted the whole structure slightly (global CA RMSD worse than the wild type
+  on {{VS:openmm_min:global_worse}} of 100 pairs), because the force field's
+  ideal structure differs slightly from the crystal structure.
+* **OpenMM molecular dynamics** is discussed in Section 4.5.
 
 The naive substitution already gets chi1 right in {{M:pdbfixer:chi1_ok_pct}} of
 cases. This is because many mutations go to small residues (Ala, Gly, Ser) or keep
@@ -262,9 +290,9 @@ already close to correct.
 
 For the 34 pairs with a second experimental structure of the mutant, two
 independent experiments agree on chi1 for 88% of mutated residues, with a median
-side-chain RMSD of 0.34 Å. EvoEF2's chi1 accuracy on these pairs (85%) is close to
-this experimental level, but its side-chain RMSD is still more than twice as
-large. There is room for improvement in placing the side chain precisely, even
+side-chain RMSD of 0.34 Å. AlphaFold 3 and EvoEF2 both get chi1 right for 85% of these residues, close to
+this experimental level, but their median side-chain RMSDs (0.87 and 0.81 Å) are
+still more than twice as large. There is room for improvement in placing the side chain precisely, even
 when the rotamer is right. The global CA RMSD between two experiments (median
 0.27 Å) is almost as large as the wild-type-to-mutant difference. This confirms
 that most of the global difference in the dataset is experimental variation, not
@@ -281,7 +309,32 @@ be shaped by crystal contacts that no method models.
 
 ## 4.5 Molecular dynamics
 
-{{TEXT:md_section}}
+{{TABLE:md}}
+
+Molecular dynamics (MD) results are available for {{N:openmm_md}} of the 100 pairs.
+The simulations of the remaining, mostly larger proteins were still running
+when this version of the report was built (each pair takes 20-50 minutes of CPU
+time); all tables update automatically when they finish. Table 8 compares all
+methods on exactly these pairs.
+
+MD was the least accurate method overall. The median global CA RMSD to the
+experimental mutant was {{M:openmm_md:global_ca_rmsd_median}} Å, several times
+larger than for the unchanged wild type on the same pairs (Table 8), and the
+TM-score fell to about 0.95. During the 100 ps free simulation the backbone moved
+by a median of {{MDDRIFT}} Å (CA RMSD) away from its starting position. On the
+mutated side chain MD did about as well as the naive substitution it started from
+(chi1 correct for {{M:openmm_md:chi1_ok_pct}} of residues).
+
+This is the expected behaviour of a short simulation, not a failure of the
+software. The simulation removes the protein from its crystal, where neighbouring
+molecules hold it in place, and lets it move at room temperature in a simplified
+water model. The protein then relaxes toward the shape that the force field
+prefers and fluctuates around it, so every snapshot is further from the crystal
+structure than the starting model was. One snapshot of a 100 ps simulation is too
+short to sample the slow changes a mutation can cause, but long enough for this
+drift to happen. MD is more useful for studying how flexible a mutant is, or for
+estimating stability changes by averaging over many snapshots, than for
+predicting one crystal structure.
 
 # 5. Limitations
 
@@ -298,15 +351,25 @@ be shaped by crystal contacts that no method models.
   hundreds of times more CPU time.
 * **Licensed tools.** FoldX and Rosetta need separate licence registration and were
   not included; EvoEF2 represents this family of energy-based tools.
-{{TEXT:af3_limitation}}
+* **AlphaFold 3 training data.** AlphaFold 3 was trained on PDB structures
+  released up to 30 September 2021. 87 of the 100 mutant structures are older,
+  so AlphaFold 3 may have seen them. On the 13 newer mutants
+  (`results/tables/after_af3_training_cutoff.md`) its side-chain accuracy was
+  similar to EvoEF2's, but 13 pairs are too few for a firm conclusion.
 
 # 6. Conclusion
 
 For a single point mutation, the most useful thing a method can do is put the
 new side chain in the right place while leaving the rest of the structure alone.
-The fixed-backbone, energy-based tool EvoEF2 did this best. Methods that rebuild
-or simulate the whole protein (MODELLER and short molecular dynamics) added errors
-to the parts of the structure that the mutation did not change. Global measures
+AlphaFold 3, given the wild-type structure as a template, placed the new side
+chain most accurately. But it also changed parts of the protein that the
+mutation did not affect, and its advantage disappeared on the small set of
+mutants it could not have seen during training. Among the tools that keep the
+backbone fixed, the energy-based EvoEF2 was best. Methods that rebuild or
+simulate the whole protein (MODELLER and short molecular dynamics) added errors
+to the parts of the structure that the mutation did not change. A practical
+combination would be to keep the wild-type backbone and take only the side
+chains around the mutation from a method like AlphaFold 3 or EvoEF2. Global measures
 like RMSD and TM-score are not suitable for judging this task on their own,
 because the unchanged wild-type structure already scores almost perfectly.
 

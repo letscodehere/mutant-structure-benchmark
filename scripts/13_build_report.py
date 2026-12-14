@@ -118,11 +118,34 @@ def t_replicate():
             "experiments with each other.\n\n" + (TABLES / "replicate_subset.md").read_text())
 
 
+def md_table():
+    """Molecular dynamics: compared on the pairs it covers (all pairs once every job has finished)."""
+    part = TABLES / "partial_openmm_md.md"
+    if part.exists():
+        return ("Table 8. Molecular dynamics compared with the other methods on the pairs for which the simulation "
+                "has finished.\n\n" + part.read_text())
+    return ""
+
+
+def md_drift():
+    logs = list((RESULTS / "predictions" / "openmm_md").glob("log*.csv"))
+    if not logs:
+        return "n/a"
+    d = pd.concat(pd.read_csv(x) for x in logs)
+    drift = d.extra.map(lambda e: json.loads(e).get("md_final_ca_drift_A"))
+    return f"{drift.median():.2f}"
+
+
 def fill(text):
     main = pd.read_csv(TABLES / "main_results.csv").set_index("method")
+    for part in TABLES.glob("partial_*.csv"):
+        extra = pd.read_csv(part).set_index("method")
+        extra = extra.loc[[m for m in extra.index if m not in main.index]]
+        main = pd.concat([main, extra])
+    vs = pd.read_csv(TABLES / "vs_wildtype_reference.csv").set_index("method")
     pw = pd.read_csv(TABLES / "pairwise_wilcoxon.csv")
     tables = dict(funnel=t_funnel, dataset=t_dataset, methods=t_methods, metrics=t_metrics, main=t_main,
-                  vs_wt=t_vs_wt, replicate=t_replicate)
+                  vs_wt=t_vs_wt, replicate=t_replicate, md=md_table)
 
     def m(match):
         method, col = match.group(1), match.group(2)
@@ -138,6 +161,9 @@ def fill(text):
 
     text = re.sub(r"\{\{TABLE:(\w+)\}\}", lambda x: tables[x.group(1)](), text)
     text = re.sub(r"\{\{M:(\w+):(\w+)\}\}", m, text)
+    text = re.sub(r"\{\{N:(\w+)\}\}", lambda x: str(int(main.loc[x.group(1), "pairs"])), text)
+    text = re.sub(r"\{\{VS:(\w+):(\w+)\}\}", lambda x: str(int(vs.loc[x.group(1), x.group(2)])), text)
+    text = text.replace("{{MDDRIFT}}", md_drift())
     text = re.sub(r"\{\{P:(\w+):(\w+):(\w+)\}\}", p, text)
     af3 = RESULTS / "predictions" / "alphafold3"
     n_af3 = len(list(af3.glob("*.pdb"))) if af3.exists() else 0
