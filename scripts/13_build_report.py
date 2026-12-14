@@ -1,0 +1,167 @@
+"""Step 13: build report/REPORT.md (and REPORT.docx) from report/REPORT_source.md.
+
+Placeholders in the source are filled from the result files, so the tables
+and most numbers in the report cannot drift from the data:
+  {{TABLE:name}}            a generated table
+  {{M:method:column}}       a value from results/tables/main_results.csv
+                            (suffix _pct turns a 0-1 rate into a percentage)
+  {{P:metric:a:b}}          Holm-corrected p-value from pairwise_wilcoxon.csv
+  {{AF3_STATUS}}, {{ZENODO}} status sentences
+"""
+import json
+import re
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+import pandas as pd
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from mutbench.config import RESULTS, ROOT  # noqa: E402
+
+REPORT = ROOT / "report"
+TABLES = RESULTS / "tables"
+ZENODO_DOI = ""   # fill in after the Zenodo upload, e.g. "https://doi.org/10.5281/zenodo.1234567"
+
+
+def t_funnel():
+    f = pd.read_csv(RESULTS / "dataset_stats" / "filter_funnel.csv")
+    rows = ["| Step | Remaining |", "|---|---:|"]
+    labels = {"all chains": "All chains in the PDB", "protein chains": "Protein chains",
+              "X-ray protein chains": "... from X-ray structures", "resolution <= 2.5": "... resolution <= 2.5 A",
+              "length 50-400": "... length 50-400 residues", "standard amino acids only": "... standard amino acids only",
+              "unique sequences": "Unique sequences (identical chains merged)",
+              "sequence pairs differing at exactly one position": "**Sequence pairs differing at exactly one position**"}
+    for r in f.itertuples():
+        step = labels.get(r.step, r.step)
+        if r.step.startswith("removed: "):
+            step = "Pairs after removing: " + r.step[9:]
+        if r.step == "pairs passing QC (full dataset)":
+            step = "**Full dataset (all checks passed)**"
+        if r.step == "random benchmark sample":
+            step = "**Benchmark set (random sample)**"
+        if r.step in ("single protein chain in both entries", "length <= 300", "one pair per protein (UniProt)"):
+            step = "Benchmark pool: " + r.step
+        rows.append(f"| {step} | {r.pairs_remaining:,} |")
+    return "Table 1. Number of chains, sequences or pairs remaining after each step.\n\n" + "\n".join(rows)
+
+
+def t_dataset():
+    s = json.loads((RESULTS / "dataset_stats" / "summary.json").read_text())
+
+    def row(label, key, fmt="{:,}", pct=False):
+        a, b = s[f"full_{key}"], s[f"benchmark_{key}"]
+        if pct:
+            return f"| {label} | {100 * a:.0f}% | {100 * b:.0f}% |"
+        return f"| {label} | {fmt.format(a)} | {fmt.format(b)} |"
+    rows = ["| | Full dataset | Benchmark set |", "|---|---:|---:|",
+            row("Pairs", "pairs"), row("Different proteins (UniProt)", "proteins_uniprot"),
+            row("Median chain length (residues)", "length_median", "{:.0f}"),
+            row("Median resolution, wild type (A)", "resolution_wt_median", "{:.2f}"),
+            row("Median resolution, mutant (A)", "resolution_mut_median", "{:.2f}"),
+            row("Mutations to alanine", "to_ala_fraction", pct=True),
+            row("Mutations to a smaller residue", "to_smaller_fraction", pct=True),
+            row("Mutations to a larger residue", "to_larger_fraction", pct=True),
+            row("Hydrophobic to polar/charged", "hydrophobic_to_polar_fraction", pct=True),
+            row("Ligand within 5 A of the site", "ligand_near_site_fraction", pct=True),
+            row("Median CA RMSD wild type vs mutant (A)", "exp_ca_rmsd_median", "{:.2f}"),
+            row("Pairs with CA RMSD below 1 A", "exp_ca_rmsd_below_1A_fraction", pct=True)]
+    return "Table 2. Composition and structural characteristics of the dataset.\n\n" + "\n".join(rows)
+
+
+def t_methods():
+    return """Table 3. Methods benchmarked. All receive the wild-type structure and the mutation.
+
+| Method | Type | What it changes | Extra input / settings |
+|---|---|---|---|
+| Wild type, unchanged | reference | nothing | - |
+| PDBFixer 1.12 | naive substitution (baseline) | new side chain from an ideal template | none |
+| FASPR | specialised: side-chain packing | mutated side chain only | Dunbrack 2010 rotamer library |
+| EvoEF2 BuildMutant | specialised: energy-based mutant builder | mutated and neighbouring side chains | 10 optimisation rounds |
+| MODELLER 10.9 | general: comparative modelling | whole model rebuilt from the wild-type template | 5 models, lowest DOPE score kept |
+| OpenMM 8.6 minimisation | molecular mechanics | all atoms, to the nearest energy minimum | AMBER ff14SB, OBC2 implicit water |
+| OpenMM 8.6 molecular dynamics | molecular dynamics | all atoms, 120 ps at 300 K | AMBER ff14SB, OBC2, 4 fs steps |
+| AlphaFold 3 | general: deep learning | whole structure predicted | mutant sequence + wild-type template, AlphaFold Server |
+| Second experimental structure | reference | - | independent crystal structure of the same mutant (34 pairs) |"""
+
+
+def t_metrics():
+    return """Table 4. Evaluation metrics.
+
+| Metric | What it measures | Good value |
+|---|---|---|
+| Global CA RMSD | average distance between matching CA atoms after optimal superposition of the whole chain | low (A) |
+| TM-score (TM-align) | overall fold similarity, from 0 to 1, less sensitive to small local errors | close to 1 |
+| Local RMSD | all heavy atoms of the residues within 8 A of the mutated side chain, after superposing only this region's backbone. For the mutated residue only backbone and CB atoms are counted, so every method is scored on the same atoms | low (A) |
+| Mutated side-chain RMSD | side-chain atoms of the mutated residue (CB onwards) in the local superposition; symmetric atoms such as the two oxygens of Asp may swap | low (A) |
+| chi1 correct | the first side-chain dihedral angle of the mutated residue is within 40 degrees of the experiment (the usual threshold) | high (%) |
+| chi1+chi2 correct | the first two side-chain angles are both within 40 degrees | high (%) |"""
+
+
+def t_main():
+    return "Table 5. Accuracy of each method on the benchmark pairs.\n\n" + (TABLES / "main_results.md").read_text()
+
+
+def t_vs_wt():
+    d = pd.read_csv(TABLES / "vs_wildtype_reference.csv")
+    rows = ["| Method | Global CA RMSD: better / worse than wild type | Local RMSD: better / worse than wild type |",
+            "|---|---:|---:|"]
+    for r in d.itertuples():
+        rows.append(f"| {r.name} | {r.global_better} / {r.global_worse} | {r.local_better} / {r.local_worse} |")
+    return ("Table 6. Number of pairs (out of {}) where a method is closer to the experimental mutant than the unchanged "
+            "wild type (difference above 0.01 A); the remaining pairs are ties.\n\n".format(d.pairs.iloc[0]) + "\n".join(rows))
+
+
+def t_replicate():
+    return ("Table 7. The 34 pairs that have a second experimental structure of the mutant. The last row compares the two "
+            "experiments with each other.\n\n" + (TABLES / "replicate_subset.md").read_text())
+
+
+def fill(text):
+    main = pd.read_csv(TABLES / "main_results.csv").set_index("method")
+    pw = pd.read_csv(TABLES / "pairwise_wilcoxon.csv")
+    tables = dict(funnel=t_funnel, dataset=t_dataset, methods=t_methods, metrics=t_metrics, main=t_main,
+                  vs_wt=t_vs_wt, replicate=t_replicate)
+
+    def m(match):
+        method, col = match.group(1), match.group(2)
+        if col.endswith("_pct"):
+            return f"{100 * main.loc[method, col[:-4] + '_mean']:.0f}%"
+        return f"{main.loc[method, col]:.2f}"
+
+    def p(match):
+        metric, a, b = match.groups()
+        r = pw[(pw.metric == metric) & (((pw.method_a == a) & (pw.method_b == b)) | ((pw.method_a == b) & (pw.method_b == a)))]
+        v = float(r.p_holm.iloc[0])
+        return f"{v:.3f}" if v >= 0.001 else f"{v:.1e}"
+
+    text = re.sub(r"\{\{TABLE:(\w+)\}\}", lambda x: tables[x.group(1)](), text)
+    text = re.sub(r"\{\{M:(\w+):(\w+)\}\}", m, text)
+    text = re.sub(r"\{\{P:(\w+):(\w+):(\w+)\}\}", p, text)
+    af3 = RESULTS / "predictions" / "alphafold3"
+    n_af3 = len(list(af3.glob("*.pdb"))) if af3.exists() else 0
+    status = ("**AlphaFold 3 status.** The AlphaFold 3 jobs (one per pair) are prepared in "
+              "`results/alphafold3_server_jobs/` and are being run through the AlphaFold Server; "
+              f"results are available for {n_af3} of 100 pairs. The AlphaFold 3 rows in the tables are filled "
+              "in automatically as results arrive (see `docs/ALPHAFOLD3.md`).") if n_af3 < 100 else ""
+    text = text.replace("{{AF3_STATUS}}", status)
+    text = text.replace("{{ZENODO}}", ZENODO_DOI or "*DOI to be added after upload (see `docs/ZENODO.md`).*")
+    left = re.findall(r"\{\{[^}]+\}\}", text)
+    if left:
+        sys.exit(f"unfilled placeholders: {left}")
+    return text
+
+
+def main():
+    text = fill((REPORT / "REPORT_source.md").read_text())
+    (REPORT / "REPORT.md").write_text(text)
+    if shutil.which("pandoc"):
+        subprocess.run(["pandoc", "REPORT.md", "-o", "REPORT.docx", "--resource-path=."], cwd=REPORT, check=True)
+        print("wrote report/REPORT.md and report/REPORT.docx")
+    else:
+        print("wrote report/REPORT.md (install pandoc for the .docx)")
+
+
+if __name__ == "__main__":
+    main()
