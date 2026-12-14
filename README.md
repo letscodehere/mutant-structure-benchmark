@@ -21,6 +21,13 @@ shorter single-column paper version is [`report/PAPER.md`](report/PAPER.md) (`.d
 | Metrics | global CA RMSD, TM-score, local RMSD around the mutation, side-chain RMSD and chi-angle accuracy of the mutated residue |
 | Data source | frozen PDB snapshot of 1 January 2026 (RCSB PDB archive on AWS) |
 
+### Main findings
+
+* A single mutation rarely changes the overall structure (median CA RMSD 0.36 Å), so global scores cannot separate methods; local and side-chain metrics can.
+* AlphaFold 3 (with the wild type as template) placed the mutated side chain best (chi1 correct 88%), followed by EvoEF2 (82%); the difference was not significant after correction and disappeared on post-training-cutoff mutants.
+* Fixed-backbone tools never lost accuracy away from the mutation; methods that rebuild or simulate the whole protein did.
+* Molecular dynamics was the least accurate predictor of crystal coordinates, but its residue displacement tracked crystallographic B-factors (positive in 98 of 100 proteins) and found residues that really differ between wild-type and mutant crystals (ROC AUC 0.70, as good as B-factors). See report Section 4.5.
+
 ## Repository layout
 
 ```
@@ -29,7 +36,7 @@ mutbench/            Python package
   structure.py       reading structures, chi angles, superposition
   metrics.py         accuracy metrics
   methods/           one wrapper per prediction method
-scripts/             numbered pipeline steps 01-12 (run in order, or ./run_all.sh)
+scripts/             numbered pipeline steps 01-15 (run in order, or ./run_all.sh)
 data/interim/        candidate pairs, QC decision for every pair, filter counts
 data/processed/      dataset_all_pairs.csv (full dataset), benchmark_pairs.csv,
                      pairs/<pair_id>/ clean input + reference structures
@@ -64,6 +71,8 @@ A pair is named `<wt_pdb>_<chain>__<mutant_pdb>_<chain>__<mutation>`, e.g.
 | 11 | `11_analysis.py` | Method comparison, statistical tests, figures |
 | 12 | `12_make_zenodo_package.py` | Bundle data and results for Zenodo |
 | 13 | `13_build_report.py` | Fill the report and paper templates with the results; write .md, .docx and .pdf |
+| 14 | `14_md_analysis.py` | Extra MD analysis: rotamer changes, MD flexibility vs B-factors and real wild-type-to-mutant shifts |
+| 15 | `15_workflow_figure.py` | Workflow overview figure |
 
 ## Installation
 

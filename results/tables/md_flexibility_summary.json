@@ -1,0 +1,51 @@
+{
+  "pairs": 100,
+  "rho_md_bfactor": {
+    "median": 0.39666833591624184,
+    "positive_pairs": 98,
+    "n": 100,
+    "wilcoxon_p": 7.78699366986276e-18
+  },
+  "rho_md_expmove": {
+    "median": 0.2921455959754733,
+    "positive_pairs": 95,
+    "n": 100,
+    "wilcoxon_p": 2.8782421504419467e-17
+  },
+  "rho_bfactor_expmove": {
+    "median": 0.4533116466828793,
+    "positive_pairs": 97,
+    "n": 100,
+    "wilcoxon_p": 6.504110965076778e-18
+  },
+  "residues": 18904,
+  "moved_residues": 935,
+  "pairs_with_moved_residues": 75,
+  "auc_md_rank": {
+    "value": 0.7003988449507366,
+    "ci": [
+      0.6539208295367648,
+      0.7580259911941493
+    ]
+  },
+  "auc_b_rank": {
+    "value": 0.6778517547898147,
+    "ci": [
+      0.5835583737779757,
+      0.7952900790480439
+    ]
+  },
+  "auc_combined": {
+    "value": 0.7174324586937159,
+    "ci": [
+      0.6379049672870263,
+      0.8117346048949843
+    ]
+  },
+  "near_vs_far": {
+    "median_near": 0.7821465192615203,
+    "median_far": 0.7982765702290371,
+    "pairs_near_larger": 47,
+    "wilcoxon_p": 0.9835408496499783
+  }
+}

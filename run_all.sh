@@ -23,4 +23,7 @@ python scripts/08_alphafold3_server.py import                       # after down
 python scripts/09_evaluate.py
 python scripts/10_dataset_statistics.py
 python scripts/11_analysis.py
+python scripts/14_md_analysis.py       # what MD adds: rotamer changes, flexibility
+python scripts/15_workflow_figure.py
+python scripts/13_build_report.py
 python scripts/12_make_zenodo_package.py

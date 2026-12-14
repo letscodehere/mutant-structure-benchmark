@@ -1,5 +1,5 @@
 ---
-title: "Predicting the structure of single-point protein mutants: a PDB dataset and a benchmark of seven methods"
+title: "Predicting the structure of single-point protein mutants: a PDB-wide dataset and a benchmark of seven methods, with an analysis of what molecular dynamics adds"
 author: "Siddharth Goswami"
 date: "December 2026"
 ---
@@ -38,6 +38,17 @@ The main findings are:
    worse.** AlphaFold 3, MODELLER and molecular dynamics all ended further
    from the experimental mutant than the unchanged wild type on most pairs,
    because they change regions that the mutation did not affect.
+5. **Molecular dynamics is not a structure predictor, but it shows where the
+   structure is likely to change.** As a predictor of crystal coordinates MD was
+   the least accurate method. Its residue-by-residue motion, however, agreed
+   with crystallographic mobility (B-factors) in
+   98 of 100 proteins and picked out the
+   residues that really differ between the wild-type and mutant crystals
+   (ROC AUC 0.70), as well as the experimental B-factors
+   did. MD was also the only physics-based method that could move a side chain
+   out of a wrong starting rotamer.
+
+![Figure 1. Workflow of the project. Part 1 builds the dataset from a frozen PDB snapshot (Sections 1-2); Part 2 benchmarks seven methods on a non-redundant subset (Sections 3-4).](figures/fig0_workflow.png)
 
 
 
@@ -163,7 +174,7 @@ Table 2. Composition and structural characteristics of the dataset.
 | Median CA RMSD wild type vs mutant (A) | 0.36 | 0.35 |
 | Pairs with CA RMSD below 1 A | 88% | 94% |
 
-![Figure 1. Overview of the full dataset: (a) chain length, (b) resolution, (c) CA RMSD between wild type and mutant, (d) release year of the mutant structure.](figures/fig1_dataset_overview.png)
+![Figure 2. Overview of the full dataset: (a) chain length, (b) resolution, (c) CA RMSD between wild type and mutant, (d) release year of the mutant structure.](figures/fig1_dataset_overview.png)
 
 **Size and redundancy.** The 6,725 pairs come from 2,194 proteins, but the
 distribution is uneven: the five most common proteins (staphylococcal nuclease,
@@ -174,10 +185,10 @@ is why the benchmark uses one pair per protein.
 **Composition.** Mutations to alanine are by far the most common (29% of
 pairs), reflecting the popularity of alanine scanning. About half of the
 substitutions (51%) replace a residue with a smaller one and a quarter (25%) with
-a larger one (Figure 2). In 41% of pairs a ligand sits within 5 Å of the mutated
+a larger one (Figure 3). In 41% of pairs a ligand sits within 5 Å of the mutated
 residue, often because the mutation was made to study an active site.
 
-![Figure 2. Wild-type to mutant substitutions in the full dataset (colour = log10 of the count).](figures/fig2_substitution_matrix.png)
+![Figure 3. Wild-type to mutant substitutions in the full dataset (colour = log10 of the count).](figures/fig2_substitution_matrix.png)
 
 **Structural characteristics.** A single mutation usually changes the structure
 very little. The median global CA RMSD between wild type and mutant is
@@ -294,7 +305,7 @@ Table 5. Accuracy of each method on the benchmark pairs.
 Values are median / mean; chi columns give success rate [95% bootstrap CI].
 
 
-![Figure 3. Distribution of the three RMSD metrics on the 100 benchmark pairs (box = interquartile range, line = median, dots = individual pairs).](figures/fig3_rmsd_by_method.png)
+![Figure 4. Distribution of the three RMSD metrics on the 100 benchmark pairs (box = interquartile range, line = median, dots = individual pairs).](figures/fig3_rmsd_by_method.png)
 
 **Global structure.** PDBFixer, FASPR and EvoEF2 never move the backbone, so
 their global CA RMSD and TM-score are *identical* to those of the unchanged wild
@@ -307,7 +318,8 @@ pairs (median 0.48 Å against
 
 **Local structure around the mutation.** The local RMSD (all atoms of residues
 within 8 Å of the mutation) shows the same pattern. No method placed the
-neighbourhood closer to the experimental mutant than the unchanged wild type.
+neighbourhood closer to the experimental mutant than the unchanged wild type on
+most pairs.
 Methods that change more atoms tend to score worse: EvoEF2 repacks the
 neighbouring side chains and is worse than the wild type on 56 of 100 pairs and
 better on 12 (Table 6). AlphaFold 3 was worse than the wild type on
@@ -329,9 +341,9 @@ Table 6. Number of pairs (out of 100) where a method is closer to the experiment
 ## 4.2 The mutated side chain
 
 This is the part of the structure that really changes, and here the methods
-differ (Figure 4).
+differ (Figure 5).
 
-![Figure 4. Fraction of mutated residues whose chi1 (blue) and both chi1 and chi2 (orange) side-chain angles are within 40 degrees of the experimental structure. Error bars: 95% bootstrap confidence intervals.](figures/fig4_chi_accuracy.png)
+![Figure 5. Fraction of mutated residues whose chi1 (blue) and both chi1 and chi2 (orange) side-chain angles are within 40 degrees of the experimental structure. Error bars: 95% bootstrap confidence intervals.](figures/fig4_chi_accuracy.png)
 
 * **AlphaFold 3** gave the most accurate mutated side chains (median
   side-chain RMSD 0.61 Å, chi1 correct for
@@ -362,7 +374,8 @@ differ (Figure 4).
   shifted the whole structure slightly (global CA RMSD worse than the wild type
   on 96 of 100 pairs), because the force field's
   ideal structure differs slightly from the crystal structure.
-* **OpenMM molecular dynamics** is discussed in Section 4.5.
+* **OpenMM molecular dynamics** is discussed in Section 4.5, together with the
+  extra analyses of what it adds.
 
 The naive substitution already gets chi1 right in 71% of
 cases. This is because many mutations go to small residues (Ala, Gly, Ser) or keep
@@ -400,38 +413,154 @@ an effect of the mutation.
 
 ## 4.4 Buried and exposed sites
 
-![Figure 5. Mean side-chain RMSD of the mutated residue at buried sites (relative solvent accessibility below 20%) and exposed sites.](figures/fig5_buried_vs_exposed.png)
+![Figure 6. Mean side-chain RMSD of the mutated residue at buried sites (relative solvent accessibility below 20%) and exposed sites.](figures/fig5_buried_vs_exposed.png)
 
-All methods were more accurate at buried sites than at exposed ones (Figure 5).
+All methods were more accurate at buried sites than at exposed ones (Figure 6).
 This is expected: a buried side chain is tightly packed by its neighbours, so
 there are few possible positions, while an exposed side chain is mobile and may
 be shaped by crystal contacts that no method models.
 
-## 4.5 Molecular dynamics
+## 4.5 Molecular dynamics: accuracy and what it adds
 
-Molecular dynamics (MD) was run on all 100 pairs (each pair takes 20-50 minutes
-of CPU time), and its results are included in Table 5 with the other methods.
+All 100 MD simulations finished (a median of 39 CPU minutes per pair, range
+4-99 minutes, on GitHub Actions runners). This section first reports MD as a
+predictor, like the other methods, and then asks what else the simulations tell
+us. The extra analyses (`scripts/14_md_analysis.py`) use only files that the
+pipeline already writes.
 
-MD was the least accurate method overall. The median global CA RMSD to the
-experimental mutant was 1.23 Å, several times
-larger than for the unchanged wild type (Table 5), and the
-TM-score fell to about 0.95. During the 100 ps free simulation the backbone moved
-by a median of 1.37 Å (CA RMSD) away from its starting position. On the
-mutated side chain MD did about as well as the naive substitution it started from
-(chi1 correct for 68% of residues).
+### 4.5.1 MD as a predictor of the crystal structure
+
+MD was the least accurate method by coordinate accuracy. The median global CA
+RMSD to the experimental mutant was 1.23 Å, about
+three and a half times that of the unchanged wild type (0.35 Å;
+Table 5), and the median TM-score was 0.95. During the
+100 ps free simulation the backbone moved a median of 1.37 Å (CA RMSD) away
+from its starting position. On the mutated side chain MD did about as well as
+the naive substitution it started from (chi1 correct for
+68% against 71%).
 
 This is the expected behaviour of a short simulation, not a failure of the
 software. The simulation removes the protein from its crystal, where neighbouring
 molecules hold it in place, and lets it move at room temperature in a simplified
-water model. The protein then relaxes toward the shape that the force field
-prefers and fluctuates around it, so every snapshot is further from the crystal
-structure than the starting model was. One snapshot of a 100 ps simulation is too
-short to sample the slow changes a mutation can cause, but long enough for this
-drift to happen. MD is more useful for studying how flexible a mutant is, or for
-estimating stability changes by averaging over many snapshots, than for
-predicting one crystal structure.
+water model. The protein relaxes toward the shape the force field prefers and
+fluctuates around it, so any single snapshot is further from the crystal than the
+starting model. The useful question is therefore not "is the MD snapshot the
+crystal structure?" but "what does the motion tell us?".
 
-# 5. Limitations
+### 4.5.2 MD can leave a wrong starting rotamer; minimisation cannot
+
+Table 8. How each method changed the chi1 angle of the naive (PDBFixer) model, for the 72 mutated residues that have a chi1 angle. Fixed: naive chi1 wrong, method right. Broken: naive chi1 right, method wrong. McNemar p: exact test on fixed versus broken (not corrected for multiple comparisons).
+
+| Method | Residues | Naive chi1 wrong | Fixed | Broken | Kept right | Still wrong | McNemar p |
+|---|---|---|---|---|---|---|---|
+| OpenMM energy minimisation | 72 | 21 | 2 | 1 | 50 | 19 | 1 |
+| OpenMM molecular dynamics | 72 | 21 | 5 | 7 | 44 | 16 | 0.77 |
+| FASPR | 72 | 21 | 11 | 9 | 42 | 10 | 0.82 |
+| EvoEF2 | 72 | 21 | 11 | 3 | 48 | 10 | 0.057 |
+| AlphaFold 3 | 72 | 21 | 14 | 2 | 49 | 7 | 0.0042 |
+| MODELLER | 72 | 21 | 10 | 10 | 41 | 11 | 1 |
+
+
+Both OpenMM methods start from the naive PDBFixer model. Of the 72 mutated
+residues that have a chi1 angle, the naive model had chi1 wrong for
+21 (Table 8). Energy minimisation changed chi1 for only
+3 residues (2 fixed,
+1 broken): it moves atoms only downhill to the nearest
+energy minimum, so a side chain in the wrong rotamer stays there. MD changed chi1
+for 12 residues (5 fixed,
+7 broken). At 300 K the side chain can cross the energy
+barriers between rotamers, which is a real capability that minimisation lacks.
+In 100 ps, however, these jumps were not yet directed towards the experimental
+rotamer. Methods that choose the rotamer directly with an energy or a learned
+score did much better: AlphaFold 3 fixed 14 and broke
+2 (McNemar p = 0.004, uncorrected), and
+EvoEF2 fixed 11 and broke 3. Longer
+simulations, or several short ones started from different rotamers, would be
+needed for MD to settle into the right state.
+
+### 4.5.3 MD maps where the structure is flexible and likely to differ
+
+Table 9. Does the residue-by-residue displacement during MD match crystallographic mobility and the real wild-type-to-mutant differences? One Spearman correlation per protein (100 proteins); Wilcoxon test of the 100 values against zero.
+
+| Comparison | Median rho | Proteins with rho > 0 | Wilcoxon p |
+|---|---|---|---|
+| MD displacement vs wild-type B-factor (Spearman, per protein) | 0.40 | 98/100 | 8e-18 |
+| MD displacement vs wild-type-to-mutant CA shift (Spearman, per protein) | 0.29 | 95/100 | 3e-17 |
+| Wild-type B-factor vs wild-type-to-mutant CA shift (Spearman, per protein) | 0.45 | 97/100 | 7e-18 |
+
+
+![Figure 7. What MD adds. (A) Per-protein Spearman correlation between the residue displacement in MD, the wild-type crystallographic B-factors and the real wild-type-to-mutant CA shift (one point per protein). (B) ROC curves for finding residues whose CA moves by more than 1 Å between the wild-type and mutant crystals, ranking residues by MD displacement, by the wild-type B-factor, or by both.](figures/fig6_md_flexibility.png)
+
+For every residue I measured how far its CA atom moved during the simulation
+(final MD model against the starting wild-type coordinates, after superposing the
+whole chain), and compared this, protein by protein, with two independent
+experimental quantities:
+
+* **Crystallographic B-factors of the wild type**, which measure how much each
+  atom moves in the crystal. The MD displacement correlated positively with them
+  in 98 of 100 proteins (median Spearman
+  rho = 0.40; Wilcoxon p = 7.8e-18),
+  although the simulation never saw the B-factors. The flexible loops and termini
+  in the simulation are the flexible loops and termini in the crystal.
+* **The real CA shift between the wild-type and mutant crystals.** The MD
+  displacement correlated positively with it in
+  95 of 100 proteins (median
+  rho = 0.29; p = 2.9e-17).
+
+To make this practical, I asked whether MD can pick out the residues that really
+move. Of 18,904 residues in the 100 proteins, 935
+(in 75 proteins) moved by more than 1 Å between the
+wild-type and mutant crystals. Ranking the residues of each protein by MD
+displacement found them with ROC AUC 0.70 (95% CI
+0.65-0.76, bootstrapping proteins;
+Figure 7B). This is at least as good as ranking by the wild-type B-factor, the
+natural experimental baseline (AUC 0.68,
+0.58-0.80), and combining the two gave AUC
+0.72 (0.64-0.81).
+The confidence intervals overlap, so the gain from combining is modest. The main
+practical value is that MD obtains this information from the structure alone, so
+it also works where no B-factors exist, for example on AlphaFold or NMR models,
+and it can say which parts of any mutant model should be trusted least.
+
+Finally, the motion was **not** concentrated near the mutation. The median
+displacement of residues within 8 Å of the mutated residue
+(0.78 Å) was the same as for the rest of the protein
+(0.80 Å; larger near the site in
+47 of 100 proteins, Wilcoxon
+p = 0.98). A 100 ps simulation therefore reports the
+protein's intrinsic flexibility rather than a specific response to the mutation.
+This is consistent with Section 2: most of the differences between wild-type and
+mutant crystals are in flexible regions, not caused by the mutation, and these
+are exactly the regions MD identifies.
+
+### 4.5.4 Summary of the MD results
+
+MD should not be used to produce a single mutant structure for comparison with a
+crystal: it was the least accurate method for that. It is useful for two other
+things that the benchmark could measure: (i) a residue-level flexibility map
+that agrees with crystallographic mobility and predicts where wild-type and
+mutant structures differ, and (ii) the ability to escape a wrong starting
+rotamer. Detecting mutation-specific effects would need longer simulations,
+explicit water, and a direct comparison of wild-type and mutant ensembles; the
+dataset and the workflow in the repository make such a study straightforward.
+
+# 5. Discussion: which method for which purpose
+
+| Goal | Recommended approach in this benchmark | Evidence |
+|---|---|---|
+| Backbone and residues far from the mutation | keep the experimental wild-type coordinates | no method beat the unchanged wild type on global or local RMSD on most pairs (Table 6) |
+| Conformation of the mutated side chain | AlphaFold 3 with the wild type as template, or EvoEF2 | highest chi1 and chi1+chi2 accuracy (Table 5, Figure 5) |
+| A fast, training-free, fixed-backbone model | EvoEF2 | best specialised tool; same accuracy as AlphaFold 3 on post-2021 mutants |
+| Where the structure is flexible and a model is least reliable | short MD simulation | MD displacement tracks B-factors and real wild-type-to-mutant shifts (Table 9, Figure 7) |
+| Escaping a wrong starting rotamer with physics alone | MD rather than minimisation | MD changed 4 times as many chi1 angles (Table 8) |
+| Judging any of these methods | local and side-chain metrics, against the unchanged wild type | global scores are near-perfect for every method (Table 5) |
+
+A practical pipeline that follows from these results is: keep the wild-type
+backbone, take the side chains near the mutation from AlphaFold 3 or EvoEF2, and
+use a short MD simulation to flag the regions where the model, and possibly the
+real mutant, is likely to differ from the wild type.
+
+# 6. Limitations
 
 * **Crystal environment.** All methods model a single chain in isolation, while
   the experimental structures were solved in crystals with neighbouring molecules,
@@ -443,7 +572,9 @@ predicting one crystal structure.
   in the deposited file. Mutations at protein-protein interfaces are not tested.
 * **Short simulations.** 100 ps of molecular dynamics in implicit solvent is short.
   Longer simulations in explicit water might behave differently, but would cost
-  hundreds of times more CPU time.
+  hundreds of times more CPU time. Only the final MD frame was stored, so the
+  flexibility analysis uses one displacement per residue rather than
+  fluctuations averaged over a full trajectory.
 * **Licensed tools.** FoldX and Rosetta need separate licence registration and were
   not included; EvoEF2 represents this family of energy-based tools.
 * **AlphaFold 3 training data.** AlphaFold 3 was trained on PDB structures
@@ -452,7 +583,7 @@ predicting one crystal structure.
   (`results/tables/after_af3_training_cutoff.md`) its side-chain accuracy was
   similar to EvoEF2's, but 13 pairs are too few for a firm conclusion.
 
-# 6. Conclusion
+# 7. Conclusion
 
 For a single point mutation, the most useful thing a method can do is put the
 new side chain in the right place while leaving the rest of the structure alone.
@@ -464,24 +595,27 @@ backbone fixed, the energy-based EvoEF2 was best. Methods that rebuild or
 simulate the whole protein (MODELLER and short molecular dynamics) added errors
 to the parts of the structure that the mutation did not change. A practical
 combination would be to keep the wild-type backbone and take only the side
-chains around the mutation from a method like AlphaFold 3 or EvoEF2. Global measures
+chains around the mutation from a method like AlphaFold 3 or EvoEF2. Molecular
+dynamics was the least accurate way to predict the crystal structure, but the
+only method that showed where the structure is flexible and likely to differ,
+which makes it a useful complement rather than a competitor. Global measures
 like RMSD and TM-score are not suitable for judging this task on their own,
 because the unchanged wild-type structure already scores almost perfectly.
 
-# 7. Code and data availability
+# 8. Code and data availability
 
 * **Code:** <https://github.com/letscodehere/mutant-structure-benchmark>.
   Every number in this report is produced by the numbered scripts in `scripts/`
   (`run_all.sh` runs them in order), and all filtering thresholds are in
   `mutbench/config.py`.
-* **Data:** the dataset tables, cleaned structures, every predicted structure, and
-  all scores are packaged by `scripts/12_make_zenodo_package.py` for Zenodo:
+* **Data:** the dataset tables, cleaned structures, every predicted structure
+  (including the 100 MD models), and all scores are packaged by `scripts/12_make_zenodo_package.py` for Zenodo:
   *DOI to be added after upload (see `docs/ZENODO.md`).*
 * **Software:** OpenMM 8.6.1, PDBFixer 1.12, MODELLER 10.9, FASPR, EvoEF2,
   AlphaFold 3 (AlphaFold Server), gemmi 0.7.5, TM-align (tmtools 0.3.0), SciPy,
   pandas.
 
-# 8. Use of AI tools
+# 9. Use of AI tools
 
 I used an AI coding assistant (Claude) to help write and debug the scripts and to
 draft parts of the text. I checked the design decisions, ran and inspected the

@@ -118,13 +118,26 @@ def t_replicate():
             "experiments with each other.\n\n" + (TABLES / "replicate_subset.md").read_text())
 
 
-def md_table():
-    """Molecular dynamics: compared on the pairs it covers (all pairs once every job has finished)."""
-    part = TABLES / "partial_openmm_md.md"
-    if part.exists():
-        return ("Table 8. Molecular dynamics compared with the other methods on the pairs for which the simulation "
-                "has finished.\n\n" + part.read_text())
-    return ""
+def t_md_rotamer():
+    return ("Table 8. How each method changed the chi1 angle of the naive (PDBFixer) model, for the 72 mutated "
+            "residues that have a chi1 angle. Fixed: naive chi1 wrong, method right. Broken: naive chi1 right, method "
+            "wrong. McNemar p: exact test on fixed versus broken (not corrected for multiple comparisons).\n\n"
+            + (TABLES / "md_rotamer_changes.md").read_text())
+
+
+def t_md_flex():
+    return ("Table 9. Does the residue-by-residue displacement during MD match crystallographic mobility and the real "
+            "wild-type-to-mutant differences? One Spearman correlation per protein (100 proteins); Wilcoxon test of "
+            "the 100 values against zero.\n\n" + (TABLES / "md_flexibility.md").read_text())
+
+
+def mdf(key):
+    v = json.loads((TABLES / "md_flexibility_summary.json").read_text())
+    for k in key.split("."):
+        v = v[int(k)] if isinstance(v, list) else v[k]
+    if isinstance(v, int):
+        return f"{v:,}"
+    return f"{v:.1e}" if abs(v) < 0.001 else f"{v:.2f}"
 
 
 def md_drift():
@@ -145,7 +158,8 @@ def fill(text):
     vs = pd.read_csv(TABLES / "vs_wildtype_reference.csv").set_index("method")
     pw = pd.read_csv(TABLES / "pairwise_wilcoxon.csv")
     tables = dict(funnel=t_funnel, dataset=t_dataset, methods=t_methods, metrics=t_metrics, main=t_main,
-                  vs_wt=t_vs_wt, replicate=t_replicate, md=md_table)
+                  vs_wt=t_vs_wt, replicate=t_replicate, md_rotamer=t_md_rotamer,
+                  md_flex=t_md_flex)
 
     def m(match):
         method, col = match.group(1), match.group(2)
@@ -164,6 +178,10 @@ def fill(text):
     text = re.sub(r"\{\{N:(\w+)\}\}", lambda x: str(int(main.loc[x.group(1), "pairs"])), text)
     text = re.sub(r"\{\{VS:(\w+):(\w+)\}\}", lambda x: str(int(vs.loc[x.group(1), x.group(2)])), text)
     text = text.replace("{{MDDRIFT}}", md_drift())
+    rot = pd.read_csv(TABLES / "md_rotamer_changes.csv").set_index("method")
+    text = re.sub(r"\{\{MDF:([\w.]+)\}\}", lambda x: mdf(x.group(1)), text)
+    text = re.sub(r"\{\{ROT_P:(\w+)\}\}", lambda x: f"{rot.loc[x.group(1), 'mcnemar_p']:.3f}", text)
+    text = re.sub(r"\{\{ROT:(\w+):(\w+)\}\}", lambda x: str(rot.loc[x.group(1), x.group(2)]), text)
     text = re.sub(r"\{\{P:(\w+):(\w+):(\w+)\}\}", p, text)
     af3 = RESULTS / "predictions" / "alphafold3"
     n_af3 = len(list(af3.glob("*.pdb"))) if af3.exists() else 0
@@ -192,7 +210,8 @@ code { font-size: 9pt; }
 
 # The paper numbers its tables independently of the report.
 PAPER_CAPTIONS = {"Table 5. Accuracy of each method": "Table 1. Accuracy of each method",
-                  "Table 8. Molecular dynamics": "Table 2. Molecular dynamics"}
+                  "Table 8. How each method": "Table 2. How each method",
+                  "Table 9. Does the residue": "Table 3. Does the residue"}
 
 
 def build(source: str, stem: str, captions=None):
